@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.streamlit/
+.venv/
+__pycache__/
+*.pyc
