@@ -1,37 +1,47 @@
 # MatchTrip (Football Trip Planner)
 
-Planejador inteligente de viagens futebolisticas construido com motor logico declarativo em **SWI-Prolog** e interface web em **Python (Streamlit)**, seguindo as diretrizes de programacao em Prolog da apostila do curso (`MC336 / Clocksin & Mellish`).
+Planejador inteligente de viagens futebolisticas para o **Campeonato Brasileiro Serie A 2026**, construido com motor logico declarativo em **SWI-Prolog** e camada fina de interface web em **Python (Streamlit)**, seguindo rigorosamente as convencoes da disciplina (`MC336 / Clocksin & Mellish`).
 
-Todas as decisoes de viabilidade, compatibilidade, pontuacao, ranking, diagnostico de descartes, justificativa de escolhas e montagem de roteiro diario sao tomadas exclusivamente por regras declarativas em Prolog.
+Todas as decisoes de viabilidade, filtro rigido ou preferencial de time favorito, precificacao dinamica de eventos, pontuacao, ranking, diagnostico de descartes, justificativa de escolhas e montagem/auditoria do roteiro diario sao executadas exclusivamente por regras declarativas em Prolog.
 
 ## Arquitetura do Projeto
 
 ```text
 LOGICA-PLANEJAMENTO-INTELIGENTE-/
 ├── prolog/
-│   ├── kb_matchtrip.pl      # Base de conhecimento local (8 cidades, 20 clubes, 11 estadios, 16 partidas, 56 atracoes)
-│   └── rules_planner.pl     # Motor logico (viabilidade, pontuacao, ranking, diagnosticos, roteiro e saida JSON)
+│   ├── kb_matchtrip.pl      # Base de conhecimento Serie A 2026 (10 cidades nas 5 regioes, 20 clubes, 18 estadios, 33 partidas, 91 atracoes)
+│   └── rules_planner.pl     # Motor logico (viabilidade, modo obrigatorio/preferencial, precificacao dinamica, ranking, diagnosticos, roteiro e JSON)
 ├── backend/
 │   ├── __init__.py
-│   └── prolog_engine.py     # Integracao Python <-> SWI-Prolog via subprocess (`swipl -q -s ... -g ... -t halt`)
-├── app.py                   # Interface web Streamlit nas 4 abas do MatchTrip
+│   └── prolog_engine.py     # Ponte Python <-> SWI-Prolog via subprocess (`swipl -q -s ... -g ... -t halt`)
+├── app.py                   # Interface web Streamlit (4 abas + Cenarios Rapidos pelas 5 regioes do Brasil)
 ├── requirements.txt         # Dependencias Python (Streamlit)
-└── README.md                # Guia de execucao e testes no Ubuntu (swipl + Streamlit)
+└── README.md                # Guia de execucao e testes no terminal `swipl` e Streamlit
 ```
+
+## Principais Funcionalidades do Motor Prolog
+
+1. **Prioridade do Time Favorito (`obrigatorio` vs. `preferencial`)**:
+   - **`obrigatorio` (Filtro Rigido)**: `viavel_time_favorito/3` restringe a busca exclusivamente as partidas em que o `TimeFavorito` joga (mandante ou visitante). Se nao houver partida viavel dentro do orcamento, janela de datas ou duracao, o motor nao substitui silenciosamente por outro clube — retorna `Ranking = []` e `diagnosticar_falha_time_obrigatorio/5` explicando exatamente o bloqueio e sugerindo rodadas disponiveis do clube.
+   - **`preferencial` (Bonus de Pontuacao)**: concede bonus elevado ao time favorito (`bonus_time_favorito/5`), mas permite recomendar outras partidas compativeis caso o clube nao jogue na janela.
+2. **Base de Conhecimento Brasileirao Serie A 2026 (5 Regioes do Brasil)**:
+   - 20 clubes da Serie A 2026 e 10 cidades-sede cobrindo **Norte** (Belem), **Nordeste** (Salvador), **Centro-Oeste** (Brasilia), **Sudeste** (Rio de Janeiro, Sao Paulo, Santos, Belo Horizonte) e **Sul** (Porto Alegre, Curitiba, Chapeco).
+   - Partidas modeladas com aridade 10:
+     `partida(Id, Cidade, Estadio, Mandante, Visitante, Data, Horario, Rodada, TipoJogo, CustoIngressoBase)`
+   - Rodadas cobrindo **1a rodada (`abertura`)**, rodadas intermediarias com **classicos regionais/nacionais (`classico`)** e **jogos regulares (`regular`)**, e **38a rodada (`final`)**.
+3. **Peso e Precificacao Dinamica por `TipoJogo`**:
+   - Regras `adicional_ingresso_tipo/2`, `adicional_demanda_viagem/2`, `custo_viagem/4` e `pontos_tipo_jogo/2` aplicam maior pontuacao de atratividade e acrescimo no custo total para `final`, `classico` e `abertura`, impactando diretamente `viavel_orcamento/2` (`Custo =< Orcamento`).
+4. **Roteiro Consistente (2 a 4 dias) com Auditoria Declarativa**:
+   - Preenche todos os dias `1..Dias` sem lacunas (`roteiro_cobre_dias/2`) e sem duplicacao de atracoes via lista acumuladora `Usadas` (`roteiro_sem_duplicacoes/1`).
+   - Respeita os tres turnos de partida (`manha`, `tarde`, `noite`) em `classificar_turno_jogo/2` e `montar_grade_dia_jogo/9`, proibindo atividades de esforco `alto` antes do jogo (`esforco_pre_jogo_permitido/1` e `roteiro_respeita_esforco/2`).
+   - Prioriza passeios de `estadio` e `futebol` coerentes com a cidade e regiao do estadio da partida.
 
 ## Conceitos da Apostila Aplicados ao Motor Prolog
 
-- **Sintaxe e Estruturas Compostas**: atomos em minusculas (`recife`, `sport`, `classico_regional`), variaveis em maiusculas (`Cidade`, `Orcamento`, `Score`), variaveis anonimas (`_`) e termos compostos (`data(Ano, Mes, Dia)`, `horario(Hora, Min)`, `preferencias(TimeFav, PF, PT, PG)`, `avaliacao(...)`, `dia_roteiro(...)`, `atividade(...)`, `motivo(...)`).
-- **Aritmetica Declarativa**: avaliacao com `is` somente com expressoes instanciadas a direita (`custo_viagem/4`, `data_para_ordinal/2`, `calcular_pontuacao/7`) e comparacoes numericas (`=<`, `>=`, `<`, `>`, `=:=`).
-- **Recursao, Listas e Acumuladores**:
-  - `somar_lista/2` + `somar_lista_acc/3` e `contar_lista/2` + `contar_lista_acc/3` (acumuladores de cauda).
-  - `ordenar_avaliacoes/2` e `inserir_avaliacao/3` (ordenacao recursiva por insercao sobre `[H|T]`).
-  - `montar_dias/8` (montagem recursiva de 2 a 4 dias com lista acumuladora `Usadas` + `member/2` para evitar repeticao de atracoes).
-  - `append/3` e `findall/3` para composicao de justificativas, notas e candidatos.
-- **Negacao e Uso Criterioso do Corte (`!`)**:
-  - Negacao por corte-falha (`nao/1`) e `\+` para diagnosticar cidades inviaveis e bloquear atividades de esforco `alto` antes do jogo (`esforco_pre_jogo_permitido/1` e `roteiro_respeita_esforco/2`).
-  - Cortes posicionados apenas para confirmar casos mutuamente exclusivos (`bonus_time_favorito/4`, `limitar_valor/4`, selecao de turno/dia), preservando geracao de multiplas solucoes em `destino_viavel/7`.
-  - Clausulas separadas no lugar de `;` e indentacao por `TAB` em submetas.
+- **Termos, Unificacao e Estruturas Compostas**: atomos em minusculas (`belem`, `remo`, `obrigatorio`, `abertura`, `classico`, `final`), variaveis com inicial maiuscula, variaveis anonimas (`_`) e estruturas compostas (`data/3`, `horario/2`, `preferencias/5`, `avaliacao/6`, `dia_roteiro/3`, `atividade/7`, `motivo/2`).
+- **Aritmetica Declarativa**: calculo exclusivo via `is` com variaveis ja instanciadas a direita e comparacoes com `=<`, `>=`, `<`, `>`, `=:=`, `=\=`.
+- **Recursao, Listas e Acumuladores**: `somar_lista/2`, `contar_lista/2`, `ordenar_avaliacoes/2`, `lista_sem_duplicatas/1`, `montar_dias/9` (acumulador `Usadas`), `member/2`, `append/3` e `findall/3`.
+- **Corte (`!`), Negacao e Estilo**: negacao por corte-falha (`nao/1` e `\+`), cortes controlados apenas em clausulas exclusivas, zero uso do operador `;` (substituido por clausulas separadas), agrupamento de predicados e indentacao por `TAB`.
 
 ## Pre-requisitos e Instalacao no Ubuntu
 
@@ -59,84 +69,61 @@ Na raiz do repositorio, com o ambiente virtual ativo:
 streamlit run app.py
 ```
 
-Acesse o endereco exibido no terminal (por padrao `http://localhost:8501`).
+As 4 abas da interface + barra lateral de **Cenarios Rapidos por Regiao**:
+1. **Planejar Viagem**: atalhos rapidos cobrindo as 5 regioes do Brasil (Norte, Nordeste, Centro-Oeste, Sudeste e Sul) + formulario com orcamento, data, duracao (2 a 4 dias), time favorito, seletor **Obrigatorio vs. Preferencial** e pesos de experiencia.
+2. **Destinos Recomendados & Jogos**: destino lider, rodada, tipo de evento, turno do jogo, acrescimo dinamico de preco, folga orcamentaria e tabela comparativa de pontuacao.
+3. **Meu Roteiro**: agenda diaria renderizada sem HTML cru, com selecao de qualquer destino viavel do ranking e exibicao das 3 auditorias declarativas do Prolog (`roteiro_respeita_esforco/2`, `roteiro_cobre_dias/2`, `roteiro_sem_duplicacoes/1`).
+4. **Por que essa viagem?**: diagnostico de busca rigida, justificativas do lider, motivos de rebaixamento, descartes por cidade e comando exato executado no `swipl`.
 
-As 4 abas da interface:
-1. **Planejar Viagem**: define orcamento, data de inicio, duracao (2 a 4 dias), time favorito opcional, pesos de futebol/estadio, turismo e gastronomia, alem de cenarios rapidos de teste.
-2. **Destinos Recomendados & Jogos**: exibe o destino lider, partida compativel, custo estimado, folga orcamentaria e tabela comparativa de pontuacao.
-3. **Meu Roteiro**: apresenta a agenda diaria gerada recursivamente pelo Prolog (permitindo consultar o roteiro de qualquer destino viavel do ranking) e a auditoria da regra de esforco pre-jogo.
-4. **Por que essa viagem?**: mostra as justificativas do lider, os motivos de rebaixamento dos demais destinos viaveis, o diagnostico de descarte das cidades eliminadas pelas restricoes rigidas e o comando exato executado no `swipl`.
+## Testando Diretamente no Terminal `swipl`
 
-## Testando Cenarios de Restricao Diretamente no Terminal `swipl`
-
-Inicie o interpretador carregando o motor logico (que carrega automaticamente `kb_matchtrip.pl`):
+Inicie o interpretador carregando o motor logico:
 
 ```bash
 swipl -s prolog/rules_planner.pl
 ```
 
-No prompt `?-`, teste os cenarios abaixo (pressione `;` para listar multiplas solucoes onde aplicavel):
+Exemplos de consultas no prompt `?-`:
 
-### Cenario 1: Conflito completo (15/05/2026, 3 dias, orcamento R$ 2.000)
-
-- **Curitiba** (mais barata) e descartada por nao ter jogo na janela de 15/05 a 17/05 (seu jogo e em 23/05).
-- **Rio de Janeiro** (Fla-Flu no Maracana em 16/05, R$ 2.550) e **Sao Paulo** (R$ 2.260) sao descartados por excederem R$ 2.000.
-- **Recife**, **Belo Horizonte**, **Salvador**, **Fortaleza** e **Porto Alegre** permanecem viaveis.
+### 1. Norte — Abertura (Rodada 1) em Belem com Remo Obrigatorio
 
 ```prolog
-?- destino_viavel(Cidade, 2000, data(2026, 5, 15), 3, Partida, DiaJogo, Custo).
+?- planejar_viagem(2100, data(2026, 1, 27), 3,
+     preferencias(remo, obrigatorio, 5, 4, 4),
+     Ranking, Roteiro, Justificativas, Rebaixados, Descartados, Diag).
 ```
 
-Para ver o diagnostico completo dos descartes:
+### 2. Bloqueio Rigido — Flamengo Obrigatorio acima do Orcamento (Classico Fla-Flu)
 
 ```prolog
-?- diagnosticar_descartados(2000, data(2026, 5, 15), 3, Descartados).
+?- planejar_viagem(2000, data(2026, 5, 15), 3,
+     preferencias(flamengo, obrigatorio, 5, 4, 3),
+     Ranking, Roteiro, _, _, Descartados, Diag).
 ```
 
-### Cenario 2: Orcamento ampliado + time favorito (`flamengo`, R$ 3.000)
+Resultado esperado: `Ranking = []` e `Diag` detalhando o jogo `Flamengo x Fluminense` (R$ 2.720 com acrescimo de R$ 300 por classico, excesso de R$ 720) sem substituir o Flamengo por outro time.
 
-Com R$ 3.000, o Rio de Janeiro torna-se viavel e sobe para o 1o lugar gracas ao bonus de time favorito (+35 pts) e ao classico nacional no Maracana:
+### 3. Sudeste — Final (38a Rodada) no Maracana
 
 ```prolog
-?- ranquear_destinos(3000, data(2026, 5, 15), 3, preferencias(flamengo, 5, 4, 3), Ranking).
+?- destino_viavel(Cidade, 3500, data(2026, 12, 1), 3,
+     flamengo, obrigatorio, PartidaId, DiaJogo, Custo).
 ```
 
-### Cenario 3: Conflito de duracao (viagem curta de 2 dias)
-
-Cidades que exigem `duracao_minima = 3` (`rio_de_janeiro`, `salvador`, `porto_alegre`, `fortaleza`) sao descartadas por `duracao_insuficiente`:
+### 4. Jogo Matinal (11h00) + 2 dias — Roteiro e Auditorias Logicas
 
 ```prolog
-?- diagnosticar_descartados(2000, data(2026, 5, 15), 2, Descartados).
+?- montar_roteiro(santos, p14, 2, 2,
+     preferencias(santos, obrigatorio, 5, 3, 4), Roteiro),
+   roteiro_respeita_esforco(Roteiro, 2),
+   roteiro_cobre_dias(Roteiro, 2),
+   roteiro_sem_duplicacoes(Roteiro).
 ```
 
-### Cenario 4: Rodada economica em Curitiba (22/05/2026, 3 dias, R$ 1.600)
-
-Na rodada de 23/05, Curitiba possui classico regional na Ligga Arena (`p08`) com custo total de R$ 1.380, vencendo dentro de um orcamento apertado:
-
-```prolog
-?- planejar_viagem(1600, data(2026, 5, 22), 3, preferencias(nenhum, 4, 4, 4), Ranking, Roteiro, Justificativas, Rebaixados, Descartados).
-```
-
-### Cenario 5: Montagem recursiva de roteiro e auditoria da regra de esforco pre-jogo
-
-```prolog
-?- montar_roteiro(recife, p01, 2, 3, preferencias(sport, 5, 3, 4), Roteiro),
-   roteiro_respeita_esforco(Roteiro, 2).
-```
-
-### Cenario 6: Executar exatamente a chamada JSON usada pelo backend Python
+### 5. Chamada JSON Completa Usada pelo Backend Python
 
 ```bash
 swipl -q -s prolog/rules_planner.pl \
-  -g "executar_planejamento_json(2000, data(2026, 5, 15), 3, nenhum, 5, 4, 4)" \
+  -g "executar_planejamento_json(2200, data(2026, 5, 15), 3, bahia, preferencial, 5, 4, 5)" \
   -t halt
 ```
-
-## Testando os Mesmos Cenarios no Streamlit
-
-Na aba **Planejar Viagem**, utilize o seletor **Cenario rapido de teste** e clique em **Aplicar cenario** seguido de **Planejar viagem com motor SWI-Prolog**:
-
-1. **Conflito completo (15/05, 3 dias, R$ 2.000)**: confirma descarte de Curitiba (sem jogo na janela), Rio e Sao Paulo (acima do orcamento) e ranking equilibrado dos destinos viaveis.
-2. **Classico no Maracana (15/05, 3 dias, R$ 3.000, Flamengo)**: demonstra o impacto do aumento de orcamento + time favorito promovendo Rio de Janeiro ao topo.
-3. **Viagem curta - conflito de duracao (15/05, 2 dias, R$ 2.000)**: evidencia o bloqueio por duracao minima recomendada e o foco em Recife (`sport`).
-4. **Rodada economica em Curitiba (22/05, 3 dias, R$ 1.600)**: demonstra a liberacao de Curitiba na rodada seguinte como opcao mais economica.

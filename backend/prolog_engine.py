@@ -1,6 +1,7 @@
 """Integracao entre Python e o motor declarativo SWI-Prolog do MatchTrip.
 
-Todas as decisoes de viabilidade, pontuacao, ranking, justificativa e
+Todas as decisoes de viabilidade, filtro obrigatorio de time favorito,
+precificacao dinamica, pontuacao, ranking, justificativa, diagnostico e
 montagem de roteiro sao delegadas exclusivamente ao SWI-Prolog via
 `subprocess` (`swipl -q -s ... -g ... -t halt`).
 """
@@ -19,6 +20,7 @@ from typing import Any
 
 
 ATOM_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
+VALID_TEAM_MODES = ("obrigatorio", "preferencial")
 
 UBUNTU_INSTALL_HINT = (
     "SWI-Prolog (comando `swipl`) nao foi encontrado no PATH do sistema.\n"
@@ -36,6 +38,7 @@ class TripRequest:
     data_inicio: date
     dias: int
     time_favorito: str = "nenhum"
+    modo_time: str = "preferencial"
     peso_futebol: int = 5
     peso_turismo: int = 4
     peso_gastronomia: int = 3
@@ -110,7 +113,17 @@ class MatchTripPrologEngine:
         if not ATOM_PATTERN.match(clean):
             raise ValueError(
                 f"Valor invalido para {field_name}: '{value}'. "
-                "Esperado atomo Prolog em minusculas (ex.: sport, nenhum)."
+                "Esperado atomo Prolog em minusculas (ex.: flamengo, nenhum)."
+            )
+        return clean
+
+    @staticmethod
+    def _validate_team_mode(value: str) -> str:
+        clean = value.strip()
+        if clean not in VALID_TEAM_MODES:
+            raise ValueError(
+                f"Modo de time favorito invalido: '{value}'. "
+                f"Use um de: {', '.join(VALID_TEAM_MODES)}."
             )
         return clean
 
@@ -244,6 +257,7 @@ class MatchTripPrologEngine:
         )
         dias = self._validate_int_range(request.dias, "dias", 2, 4)
         time_fav = self._validate_atom(request.time_favorito, "time_favorito")
+        modo_time = self._validate_team_mode(request.modo_time)
         p_fut = self._validate_int_range(
             request.peso_futebol, "peso_futebol", 1, 5
         )
@@ -258,7 +272,7 @@ class MatchTripPrologEngine:
         goal = (
             f"executar_planejamento_json({orc}, "
             f"data({d.year}, {d.month}, {d.day}), {dias}, "
-            f"{time_fav}, {p_fut}, {p_tur}, {p_gas})"
+            f"{time_fav}, {modo_time}, {p_fut}, {p_tur}, {p_gas})"
         )
         return self._run_prolog_json_goal(goal)
 
@@ -275,6 +289,7 @@ class MatchTripPrologEngine:
         dias = self._validate_int_range(request.dias, "dias", 2, 4)
         dj = self._validate_int_range(dia_jogo, "dia_jogo", 1, dias)
         time_fav = self._validate_atom(request.time_favorito, "time_favorito")
+        modo_time = self._validate_team_mode(request.modo_time)
         p_fut = self._validate_int_range(
             request.peso_futebol, "peso_futebol", 1, 5
         )
@@ -287,7 +302,7 @@ class MatchTripPrologEngine:
 
         goal = (
             f"executar_roteiro_json({cid}, {pid}, {dj}, {dias}, "
-            f"{time_fav}, {p_fut}, {p_tur}, {p_gas})"
+            f"{time_fav}, {modo_time}, {p_fut}, {p_tur}, {p_gas})"
         )
         return self._run_prolog_json_goal(goal)
 
@@ -295,8 +310,8 @@ class MatchTripPrologEngine:
         """Carrega cidades, clubes e partidas via SWI-Prolog (ou leitura estatica do .pl).
 
         A leitura estatica serve apenas para popular os seletores do formulario
-        caso o usuario abra a interface antes de instalar o `swipl` no Ubuntu;
-        nenhuma regra de decisao e executada em Python.
+        caso o usuario abra a interface antes de instalar o `swipl`; nenhuma
+        regra de decisao e executada em Python.
         """
         resp = self._run_prolog_json_goal("exportar_catalogo_json")
         if resp.ok and resp.data:
@@ -310,22 +325,33 @@ class MatchTripPrologEngine:
             return catalog
 
         text = self.kb_path.read_text(encoding="utf-8")
-        city_map: dict[str, tuple[str, str]] = {}
+        region_labels = {
+            "norte": "Norte",
+            "nordeste": "Nordeste",
+            "centro_oeste": "Centro-Oeste",
+            "sudeste": "Sudeste",
+            "sul": "Sul",
+        }
+        city_map: dict[str, tuple[str, str, str]] = {}
         club_map: dict[str, str] = {}
         stadium_map: dict[str, str] = {}
 
         city_re = re.compile(
             r"cidade\(\s*([a-z0-9_]+)\s*,\s*'([^']+)'\s*,\s*'([^']+)'\s*,"
-            r"\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*'([^']+)'\s*\)\."
+            r"\s*([a-z0-9_]+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,"
+            r"\s*'([^']+)'\s*\)\."
         )
         for m in city_re.finditer(text):
-            cid, nome, uf, desloc, diaria, dur_min, perfil = m.groups()
-            city_map[cid] = (nome, uf)
+            cid, nome, uf, reg, desloc, diaria, dur_min, perfil = m.groups()
+            reg_nome = region_labels.get(reg, reg)
+            city_map[cid] = (nome, uf, reg_nome)
             catalog["cidades"].append(
                 {
                     "id": cid,
                     "nome": nome,
                     "uf": uf,
+                    "regiao": reg,
+                    "regiao_nome": reg_nome,
                     "custo_deslocamento": int(desloc),
                     "custo_diaria": int(diaria),
                     "duracao_minima": int(dur_min),
@@ -340,63 +366,69 @@ class MatchTripPrologEngine:
         for m in club_re.finditer(text):
             cl_id, nome, cid = m.groups()
             club_map[cl_id] = nome
-            cidade_nome = city_map.get(cid, (cid, ""))[0]
+            cidade_nome, _, reg_nome = city_map.get(cid, (cid, "", ""))
             catalog["clubes"].append(
                 {
                     "id": cl_id,
                     "nome": nome,
                     "cidade_id": cid,
                     "cidade_nome": cidade_nome,
+                    "regiao_nome": reg_nome,
                 }
             )
 
-        est_re = re.compile(
-            r"estadio\(\s*([a-z0-9_]+)\s*,\s*'([^']+)'\s*,"
-        )
+        est_re = re.compile(r"estadio\(\s*([a-z0-9_]+)\s*,\s*'([^']+)'\s*,")
         for m in est_re.finditer(text):
             stadium_map[m.group(1)] = m.group(2)
 
         match_re = re.compile(
             r"partida\(\s*([a-z0-9_]+)\s*,\s*([a-z0-9_]+)\s*,"
+            r"\s*([a-z0-9_]+)\s*,\s*([a-z0-9_]+)\s*,\s*([a-z0-9_]+)\s*,"
             r"\s*data\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)\s*,"
-            r"\s*([a-z0-9_]+)\s*,\s*([a-z0-9_]+)\s*,"
             r"\s*horario\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*,"
-            r"\s*([a-z0-9_]+)\s*,\s*([a-z0-9_]+)\s*\)\."
+            r"\s*(\d+)\s*,\s*([a-z0-9_]+)\s*,\s*(\d+)\s*\)\."
         )
-        imp_labels = {
-            "classico_nacional": "Classico nacional",
-            "classico_regional": "Classico regional",
-            "decisiva": "Partida decisiva",
+        type_labels = {
+            "abertura": "Abertura (1a rodada)",
+            "classico": "Classico",
+            "final": "Encerramento / Final (38a rodada)",
             "regular": "Rodada regular",
         }
         for m in match_re.finditer(text):
             (
                 pid,
                 cid,
+                est,
+                mand,
+                vis,
                 ano,
                 mes,
                 dia,
-                mand,
-                vis,
                 hora,
                 minuto,
-                est,
-                imp,
+                rodada,
+                tipo,
+                base,
             ) = m.groups()
-            cidade_nome, uf = city_map.get(cid, (cid, ""))
+            cidade_nome, uf, reg_nome = city_map.get(cid, (cid, "", ""))
             catalog["partidas"].append(
                 {
                     "id": pid,
                     "cidade_id": cid,
                     "cidade_nome": cidade_nome,
                     "uf": uf,
+                    "regiao_nome": reg_nome,
+                    "rodada": int(rodada),
                     "data": f"{int(dia):02d}/{int(mes):02d}/{ano}",
                     "data_iso": f"{ano}-{int(mes):02d}-{int(dia):02d}",
                     "mandante": club_map.get(mand, mand),
                     "visitante": club_map.get(vis, vis),
                     "horario": f"{int(hora):02d}:{int(minuto):02d}",
                     "estadio": stadium_map.get(est, est),
-                    "importancia": imp_labels.get(imp, imp),
+                    "tipo_jogo": tipo,
+                    "tipo_jogo_rotulo": type_labels.get(tipo, tipo),
+                    "custo_ingresso_base": int(base),
+                    "custo_ingresso": int(base),
                 }
             )
 
