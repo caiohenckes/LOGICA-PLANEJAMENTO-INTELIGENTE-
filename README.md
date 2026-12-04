@@ -1,145 +1,222 @@
 # MatchTrip (Football Trip Planner)
 
-Planejador inteligente de viagens futebolisticas para o **Campeonato Brasileiro Serie A 2026**, construido com motor logico declarativo em **SWI-Prolog** e camada fina de interface web em **Python (Streamlit)**, seguindo rigorosamente as convencoes da disciplina (`MC336 / Clocksin & Mellish`).
+Planejador inteligente de viagens futebolísticas para o **Campeonato Brasileiro Série A 2026**, desenvolvido como projeto de **Programação Lógica (UFPB)** com motor declarativo em **SWI-Prolog** e camada fina de interface web em **Python (FastAPI + Front-end Editorial)** e **Streamlit**.
 
-Todas as decisoes de viabilidade, filtro rigido ou preferencial de time favorito, precificacao dinamica de eventos, pontuacao, ranking, diagnostico de descartes, justificativa de escolhas e montagem/auditoria do roteiro diario sao executadas exclusivamente por regras declarativas em Prolog.
+**Premissa arquitetural:** 100% da lógica de negócio — classificação de clássicos/abertura/final, restrições rígidas de orçamento/duração/data, filtro obrigatório vs. preferencial de time favorito (mandante ou visitante), precificação dinâmica de eventos, pontuação, ranking, diagnóstico de bloqueios/descartes, filtro de torcida/rivalidade, montagem recursiva de roteiro e auditorias — reside exclusivamente em **SWI-Prolog** (`prolog/rules_planner.pl`). O Python (`backend/prolog_engine.py`, `server.py`, `app.py`) e o JavaScript (`frontend/main.js`) atuam apenas como ponte de entrada/saída e renderização do JSON emitido pelo Prolog.
+
+---
 
 ## Arquitetura do Projeto
 
 ```text
 LOGICA-PLANEJAMENTO-INTELIGENTE-/
 ├── prolog/
-│   ├── kb_matchtrip.pl      # Base de conhecimento Serie A 2026 (10 cidades nas 5 regioes, 20 clubes, 18 estadios, 33 partidas, 91 atracoes)
-│   └── rules_planner.pl     # Motor logico (viabilidade, modo obrigatorio/preferencial, precificacao dinamica, ranking, diagnosticos, roteiro e JSON)
+│   ├── kb_matchtrip.pl      # Base de conhecimento (380 partidas, 14 cidades nas 5 regiões, 20 clubes, 25 estádios, 16 clássicos, 155 atrações CSV + vínculos de torcida)
+│   └── rules_planner.pl     # Motor lógico SWI-Prolog (viabilidade, precificação dinâmica, score/ranking, filtro de torcida/rivalidade, roteiro, 4 auditorias e JSON)
+├── MAIS DADOS/
+│   ├── brasileirao_2026_380_jogos.csv          # Dataset fonte dos 380 jogos da Série A 2026
+│   └── atracoes_turisticas_brasileirao_2026.csv # Dataset fonte das 155 atrações turísticas/culturais/gastronômicas
 ├── backend/
 │   ├── __init__.py
-│   └── prolog_engine.py     # Ponte Python <-> SWI-Prolog via subprocess (`swipl -q -s ... -g ... -t halt`)
+│   └── prolog_engine.py     # Ponte Python <-> SWI-Prolog via subprocess (`swipl -q -s ... -g ... -t halt`) com caminhos relativos
 ├── frontend/
-│   ├── index.html           # Interface web editorial integrada ao motor SWI-Prolog
-│   ├── styles.css           # Estilos da Hero com scroll e blocos interativos
-│   ├── main.js              # Animacao canvas por scroll + ponte fina de API
-│   └── imagens_carro/       # 20 frames da animacao controlada pelo scroll
-├── server.py                # Camada HTTP fina em FastAPI servindo `/api/*` e `frontend/`
-├── app.py                   # Interface web Streamlit (4 abas + Cenarios Rapidos pelas 5 regioes do Brasil)
-├── requirements.txt         # Dependencias Python (Streamlit, FastAPI e Uvicorn)
-└── README.md                # Guia de execucao e testes no terminal `swipl`, FastAPI e Streamlit
+│   ├── index.html           # Interface web editorial (HTML/Tailwind CDN) servida por server.py
+│   ├── styles.css           # Estilos da Hero Section com animação por scroll e seções interativas
+│   ├── main.js              # Animação <canvas> por scroll + chamadas fetch para /api/*
+│   └── imagens_carro/       # 20 frames da animação da Hero Section
+├── server.py                # Camada HTTP fina em FastAPI (porta 8000: serve /api/* e frontend/ na raiz /)
+├── app.py                   # Interface web alternativa em Streamlit (porta 8501)
+├── requirements.txt         # Dependências Python do projeto
+├── .gitignore
+└── README.md
 ```
 
-## Principais Funcionalidades do Motor Prolog
+---
 
-1. **Prioridade do Time Favorito (`obrigatorio` vs. `preferencial`)**:
-   - **`obrigatorio` (Filtro Rigido)**: `viavel_time_favorito/3` restringe a busca exclusivamente as partidas em que o `TimeFavorito` joga (mandante ou visitante). Se nao houver partida viavel dentro do orcamento, janela de datas ou duracao, o motor nao substitui silenciosamente por outro clube — retorna `Ranking = []` e `diagnosticar_falha_time_obrigatorio/5` explicando exatamente o bloqueio e sugerindo rodadas disponiveis do clube.
-   - **`preferencial` (Bonus de Pontuacao)**: concede bonus elevado ao time favorito (`bonus_time_favorito/5`), mas permite recomendar outras partidas compativeis caso o clube nao jogue na janela.
-2. **Base de Conhecimento Brasileirao Serie A 2026 (5 Regioes do Brasil)**:
-   - 20 clubes da Serie A 2026 e 10 cidades-sede cobrindo **Norte** (Belem), **Nordeste** (Salvador), **Centro-Oeste** (Brasilia), **Sudeste** (Rio de Janeiro, Sao Paulo, Santos, Belo Horizonte) e **Sul** (Porto Alegre, Curitiba, Chapeco).
-   - Partidas modeladas com aridade 10:
-     `partida(Id, Cidade, Estadio, Mandante, Visitante, Data, Horario, Rodada, TipoJogo, CustoIngressoBase)`
-   - Rodadas cobrindo **1a rodada (`abertura`)**, rodadas intermediarias com **classicos regionais/nacionais (`classico`)** e **jogos regulares (`regular`)**, e **38a rodada (`final`)**.
-3. **Peso e Precificacao Dinamica por `TipoJogo`**:
-   - Regras `adicional_ingresso_tipo/2`, `adicional_demanda_viagem/2`, `custo_viagem/4` e `pontos_tipo_jogo/2` aplicam maior pontuacao de atratividade e acrescimo no custo total para `final`, `classico` e `abertura`, impactando diretamente `viavel_orcamento/2` (`Custo =< Orcamento`).
-4. **Roteiro Consistente (2 a 4 dias) com Auditoria Declarativa**:
-   - Preenche todos os dias `1..Dias` sem lacunas (`roteiro_cobre_dias/2`) e sem duplicacao de atracoes via lista acumuladora `Usadas` (`roteiro_sem_duplicacoes/1`).
-   - Respeita os tres turnos de partida (`manha`, `tarde`, `noite`) em `classificar_turno_jogo/2` e `montar_grade_dia_jogo/9`, proibindo atividades de esforco `alto` antes do jogo (`esforco_pre_jogo_permitido/1` e `roteiro_respeita_esforco/2`).
-   - Prioriza passeios de `estadio` e `futebol` coerentes com a cidade e regiao do estadio da partida.
+## Como o Motor SWI-Prolog Funciona
 
-## Conceitos da Apostila Aplicados ao Motor Prolog
+1. **Classificação Declarativa de Jogos e Precificação Dinâmica (380 partidas)**:
+   - `classificar_tipo_jogo/4` e `tipo_jogo_partida/2` classificam declarativamente cada partida em `abertura` (Rodada 1 — 10 jogos), `final` (Rodada 38 — 10 jogos), `classico` (16 clássicos oficiais turno e returno — 32 jogos via `classico_par/2` e `eh_classico/2`) ou `regular` (328 jogos).
+   - `adicional_ingresso_tipo/2`, `adicional_demanda_viagem/2`, `custo_viagem/4` e `pontos_tipo_jogo/2` aplicam maior pontuação e acréscimo dinâmico de custo para `final`, `classico` e `abertura`, impactando diretamente `viavel_orcamento/2` (`Custo =< Orcamento`).
+2. **Time Favorito (`obrigatorio` vs. `preferencial`) em Casa ou Fora**:
+   - `time_participa_partida/3` e `viavel_time_favorito/3` consideram o clube favorito tanto como `mandante` quanto como `visitante` em qualquer uma das 38 rodadas.
+   - Em modo `obrigatorio`, se não houver jogo viável dentro da janela de datas, orçamento e duração, o motor retorna `Ranking = []` e explica o bloqueio em `diagnosticar_falha_time_obrigatorio/5` sem substituir por outro clube.
+3. **Filtro Rigoroso de Torcida e Rivalidade (155 atrações CSV + experiências de clube)**:
+   - `clube_rival/2`, `atracao_torcida/3`, `clube_torcida_referencia/3` e `atracao_compativel_torcida/2` garantem que um torcedor de `TimeA` nunca receba esquentas, concentrações ou tours de clube ligados a outro clube/rival (incluindo o adversário do confronto). Quando `TimeFavorito = nenhum`, o roteiro assume o mandante como referência e bloqueia a torcida adversária.
+4. **Roteiro Recursivo (2 a 4 dias) com 4 Auditorias Declarativas**:
+   - `roteiro_respeita_esforco/2`: nenhuma atividade de esforço `alto` antes do jogo principal.
+   - `roteiro_cobre_dias/2`: todos os dias `1..Dias` preenchidos sem lacunas.
+   - `roteiro_sem_duplicacoes/1`: zero atrações duplicadas (lista acumuladora `Usadas`).
+   - `roteiro_respeita_torcida/3`: zero atrações de torcida rival ou adversária no roteiro.
 
-- **Termos, Unificacao e Estruturas Compostas**: atomos em minusculas (`belem`, `remo`, `obrigatorio`, `abertura`, `classico`, `final`), variaveis com inicial maiuscula, variaveis anonimas (`_`) e estruturas compostas (`data/3`, `horario/2`, `preferencias/5`, `avaliacao/6`, `dia_roteiro/3`, `atividade/7`, `motivo/2`).
-- **Aritmetica Declarativa**: calculo exclusivo via `is` com variaveis ja instanciadas a direita e comparacoes com `=<`, `>=`, `<`, `>`, `=:=`, `=\=`.
-- **Recursao, Listas e Acumuladores**: `somar_lista/2`, `contar_lista/2`, `ordenar_avaliacoes/2`, `lista_sem_duplicatas/1`, `montar_dias/9` (acumulador `Usadas`), `member/2`, `append/3` e `findall/3`.
-- **Corte (`!`), Negacao e Estilo**: negacao por corte-falha (`nao/1` e `\+`), cortes controlados apenas em clausulas exclusivas, zero uso do operador `;` (substituido por clausulas separadas), agrupamento de predicados e indentacao por `TAB`.
+---
 
-## Pre-requisitos e Instalacao no Ubuntu
+## Instalação e Execução Local (Passo a Passo)
 
-### 1. Instalar SWI-Prolog
+### 1. Pré-requisitos
+
+- **Python 3.10+** — verifique com `python3 --version` (ou `python --version` no Windows).
+- **SWI-Prolog (`swipl`) disponível no `PATH`**:
+  - **Linux (Ubuntu / Debian):**
+    ```bash
+    sudo apt update && sudo apt install -y swi-prolog
+    ```
+  - **Windows:**
+    Instale pelo `winget` ou pelo instalador oficial em [swi-prolog.org](https://www.swi-prolog.org/Download.html) marcando a opção **"Add swipl to the system PATH"**:
+    ```powershell
+    winget install SWI-Prolog.SWI-Prolog
+    ```
+  - **macOS (Homebrew):**
+    ```bash
+    brew install swi-prolog
+    ```
+  - Confirme a instalação em qualquer sistema:
+    ```bash
+    swipl --version
+    ```
+- **Node.js / npm:** **não é necessário**. O diretório `frontend/` utiliza HTML, CSS e JavaScript estáticos servidos diretamente pelo servidor FastAPI (`server.py`) na mesma origem (`http://127.0.0.1:8000`), sem etapa de build e sem problemas de CORS.
+
+### 2. Clonagem do Repositório e Ambiente Virtual
 
 ```bash
-sudo apt update
-sudo apt install -y swi-prolog
-swipl --version
+git clone https://github.com/caiohenckes/LOGICA-PLANEJAMENTO-INTELIGENTE-.git
+cd LOGICA-PLANEJAMENTO-INTELIGENTE-
 ```
 
-### 2. Configurar Ambiente Python (Streamlit)
+Crie e ative o ambiente virtual `.venv`:
+
+- **Linux / macOS:**
+  ```bash
+  python3 -m venv .venv
+  source .venv/bin/activate
+  ```
+- **Windows (PowerShell):**
+  ```powershell
+  python -m venv .venv
+  .\.venv\Scripts\Activate.ps1
+  ```
+- **Windows (Prompt de Comando / CMD):**
+  ```bat
+  python -m venv .venv
+  .venv\Scripts\activate.bat
+  ```
+
+Com o `.venv` ativo, instale as dependências Python:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Executando as Interfaces Web (FastAPI + Front-end Editorial ou Streamlit)
+### 3. Como Rodar a Aplicação
 
-Na raiz do repositorio, com o ambiente virtual ativo:
+Execute os comandos abaixo a partir da **raiz do repositório**, com o ambiente virtual `.venv` ativado.
 
-### Opcao 1: Front-end Web Editorial Integrado (FastAPI + Uvicorn)
+#### Opção A — Front-end Web Editorial + API FastAPI (Recomendado)
 
 ```bash
 uvicorn server:app --reload
 ```
 
-Acesse `http://127.0.0.1:8000` para abrir o front-end servido por `server.py` (com os endpoints finos `GET /api/status`, `GET /api/catalog`, `POST /api/plan` e `POST /api/itinerary` delegando 100% da inferencia ao SWI-Prolog).
+Abra no navegador: **`http://127.0.0.1:8000`**
 
-### Opcao 2: Interface Web em Streamlit
+- O próprio `server.py` serve os arquivos estáticos de `frontend/` em `/` e expõe os endpoints finos:
+  - `GET /api/status` — versão do `swipl` ativo
+  - `GET /api/catalog` — 14 cidades, 20 clubes e 380 partidas vindos de `exportar_catalogo_json`
+  - `POST /api/plan` — planejamento completo via `executar_planejamento_json/8`
+  - `POST /api/itinerary` — roteiro auditado de outra cidade viável via `executar_roteiro_json/9`
+- A documentação interativa da API também fica disponível em `http://127.0.0.1:8000/docs`.
+
+#### Opção B — Interface Alternativa em Streamlit
 
 ```bash
 streamlit run app.py
 ```
 
-As 4 abas da interface + barra lateral de **Cenarios Rapidos por Regiao**:
-1. **Planejar Viagem**: atalhos rapidos cobrindo as 5 regioes do Brasil (Norte, Nordeste, Centro-Oeste, Sudeste e Sul) + formulario com orcamento, data, duracao (2 a 4 dias), time favorito, seletor **Obrigatorio vs. Preferencial** e pesos de experiencia.
-2. **Destinos Recomendados & Jogos**: destino lider, rodada, tipo de evento, turno do jogo, acrescimo dinamico de preco, folga orcamentaria e tabela comparativa de pontuacao.
-3. **Meu Roteiro**: agenda diaria renderizada sem HTML cru, com selecao de qualquer destino viavel do ranking e exibicao das 3 auditorias declarativas do Prolog (`roteiro_respeita_esforco/2`, `roteiro_cobre_dias/2`, `roteiro_sem_duplicacoes/1`).
-4. **Por que essa viagem?**: diagnostico de busca rigida, justificativas do lider, motivos de rebaixamento, descartes por cidade e comando exato executado no `swipl`.
+Abra no navegador o endereço exibido no terminal (por padrão **`http://localhost:8501`**).
 
-## Testando Diretamente no Terminal `swipl`
+#### Opção C — Testando o Motor SWI-Prolog Diretamente no Terminal
 
-Inicie o interpretador carregando o motor logico:
+Carregue o motor lógico (que importa automaticamente `prolog/kb_matchtrip.pl` por caminho relativo):
 
 ```bash
 swipl -s prolog/rules_planner.pl
 ```
 
-Exemplos de consultas no prompt `?-`:
-
-### 1. Norte — Abertura (Rodada 1) em Belem com Remo Obrigatorio
+No prompt `?-`, execute consultas declarativas diretamente:
 
 ```prolog
-?- planejar_viagem(2100, data(2026, 1, 27), 3,
+% 1. Conferir contagens declarativas dos 380 jogos (10 abertura, 10 final, 32 classicos, 328 regulares)
+?- findall(P, tipo_jogo_partida(P, abertura), A), length(A, NA),
+   findall(P, tipo_jogo_partida(P, final), F), length(F, NF),
+   findall(P, tipo_jogo_partida(P, classico), C), length(C, NC),
+   findall(P, tipo_jogo_partida(P, regular), R), length(R, NR).
+
+% 2. Rodada 1 (Abertura) com Remo obrigatorio atuando fora de casa (Vitoria x Remo)
+?- planejar_viagem(2200, data(2026, 1, 27), 3,
      preferencias(remo, obrigatorio, 5, 4, 4),
      Ranking, Roteiro, Justificativas, Rebaixados, Descartados, Diag).
-```
 
-### 2. Bloqueio Rigido — Flamengo Obrigatorio acima do Orcamento (Classico Fla-Flu)
-
-```prolog
-?- planejar_viagem(2000, data(2026, 5, 15), 3,
+% 3. Classico fora de casa (Fluminense x Flamengo, 12/04/2026) + todas as 4 auditorias
+?- planejar_viagem(3800, data(2026, 4, 11), 3,
      preferencias(flamengo, obrigatorio, 5, 4, 3),
-     Ranking, Roteiro, _, _, Descartados, Diag).
-```
-
-Resultado esperado: `Ranking = []` e `Diag` detalhando o jogo `Flamengo x Fluminense` (R$ 2.720 com acrescimo de R$ 300 por classico, excesso de R$ 720) sem substituir o Flamengo por outro time.
-
-### 3. Sudeste — Final (38a Rodada) no Maracana
-
-```prolog
-?- destino_viavel(Cidade, 3500, data(2026, 12, 1), 3,
-     flamengo, obrigatorio, PartidaId, DiaJogo, Custo).
-```
-
-### 4. Jogo Matinal (11h00) + 2 dias — Roteiro e Auditorias Logicas
-
-```prolog
-?- montar_roteiro(santos, p14, 2, 2,
-     preferencias(santos, obrigatorio, 5, 3, 4), Roteiro),
+     Ranking, Roteiro, _, _, _, _),
    roteiro_respeita_esforco(Roteiro, 2),
-   roteiro_cobre_dias(Roteiro, 2),
-   roteiro_sem_duplicacoes(Roteiro).
+   roteiro_cobre_dias(Roteiro, 3),
+   roteiro_sem_duplicacoes(Roteiro),
+   roteiro_respeita_torcida(Roteiro, flamengo, p101).
+
+% 4. Bloqueio rigido: Flamengo obrigatorio acima do orcamento (retorna Ranking = [] com diagnostico)
+?- planejar_viagem(1800, data(2026, 4, 11), 3,
+     preferencias(flamengo, obrigatorio, 5, 4, 3),
+     Ranking, _, _, _, _, Diag).
+
+% 5. Final (Rodada 38) fora de casa: Corinthians em Belem (Remo x Corinthians, bloqueando torcida do Remo)
+?- planejar_viagem(3500, data(2026, 12, 1), 3,
+     preferencias(corinthians, obrigatorio, 5, 4, 4),
+     Ranking, Roteiro, _, _, _, _),
+   roteiro_respeita_torcida(Roteiro, corinthians, p380).
 ```
 
-### 5. Chamada JSON Completa Usada pelo Backend Python
+Para testar a saída JSON exatamente como o backend Python invoca o SWI-Prolog:
 
 ```bash
 swipl -q -s prolog/rules_planner.pl \
-  -g "executar_planejamento_json(2200, data(2026, 5, 15), 3, bahia, preferencial, 5, 4, 5)" \
+  -g "executar_planejamento_json(3800, data(2026, 4, 11), 3, flamengo, obrigatorio, 5, 4, 3)" \
   -t halt
 ```
+
+---
+
+## Solução Rápida de Problemas Comuns
+
+### 1. Porta `8000` ocupada (`[Errno 98] Address already in use`)
+
+- **Alternativa imediata:** inicie o servidor em outra porta (ex.: `8001`):
+  ```bash
+  uvicorn server:app --reload --port 8001
+  ```
+  E acesse `http://127.0.0.1:8001` (como o front-end usa caminhos relativos `/api/*`, tudo continua funcionando automaticamente).
+- **Ou libere a porta `8000`:**
+  - Linux / macOS: `lsof -i :8000` e `kill -9 <PID>` (ou `fuser -k 8000/tcp` no Linux).
+  - Windows (PowerShell): `netstat -ano | findstr :8000` e `taskkill /PID <PID> /F`.
+
+### 2. Erro `swipl` não encontrado no `PATH`
+
+- Confirme se o executável está visível no terminal com `which swipl` (Linux/macOS) ou `where swipl` (Windows).
+- No **Windows**, se o SWI-Prolog estiver instalado em `C:\Program Files\swipl\bin`, adicione esse diretório às Variáveis de Ambiente (`Path`) e reinicie o terminal.
+- Como alternativa imediata sem alterar o `PATH`, defina a variável de ambiente `SWIPL_PATH` antes de rodar o servidor:
+  - Linux / macOS: `SWIPL_PATH=/usr/bin/swipl uvicorn server:app --reload`
+  - Windows (PowerShell): `$env:SWIPL_PATH="C:\Program Files\swipl\bin\swipl.exe"; uvicorn server:app --reload`
+
+### 3. Erro ao criar ou ativar o ambiente virtual `.venv`
+
+- **Ubuntu/Debian (`ensurepip is not available`):** instale o pacote `venv` do Python:
+  ```bash
+  sudo apt update && sudo apt install -y python3-venv
+  rm -rf .venv && python3 -m venv .venv
+  ```
+- **Windows PowerShell (`execução de scripts desabilitada`):** libere a execução para o usuário atual e ative novamente:
+  ```powershell
+  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+  .\.venv\Scripts\Activate.ps1
+  ```

@@ -69,7 +69,7 @@ def api_status() -> dict[str, Any]:
 
 @app.get("/api/catalog")
 def api_catalog() -> dict[str, Any]:
-    """Retorna cidades, 20 clubes e 33 partidas diretamente do motor Prolog."""
+    """Retorna 14 cidades, 20 clubes e 380 partidas diretamente do motor Prolog."""
     catalog, via_prolog = engine.load_catalog()
     return {
         "ok": True,

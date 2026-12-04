@@ -68,6 +68,13 @@ lista_sem_duplicatas_acc([H|T], Vistas) :-
 	nao(member(H, Vistas)),
 	lista_sem_duplicatas_acc(T, [H|Vistas]).
 
+pegar_primeiros_n(0, _, []) :- !.
+pegar_primeiros_n(_, [], []) :- !.
+pegar_primeiros_n(N, [H|T], [H|Resto]) :-
+	N > 0,
+	N1 is N - 1,
+	pegar_primeiros_n(N1, T, Resto).
+
 dois_digitos(N, Atomo) :-
 	N < 10,
 	!,
@@ -91,7 +98,7 @@ formatar_horario(horario(Hora, Min), Texto) :-
 	atomic_list_concat([HStr, ':', MStr], Texto).
 
 % ======================================================================
-% 2. CALENDARIO, TURNOS E ARITMETICA DE DATAS
+% 2. CALENDARIO, CLASSIFICACAO DE JOGO, RIVALIDADES E TURNOS
 % ======================================================================
 
 dias_acumulados_mes(1, 0).
@@ -120,6 +127,32 @@ partida_na_janela(PartidaId, DataInicio, Dias, DiaJogo) :-
 	OrdPartida =< OrdFim,
 	DiaJogo is OrdPartida - OrdInicio + 1.
 
+% Rivalidade simetrica a partir dos 16 classicos confirmados (32 jogos)
+clube_rival(TimeA, TimeB) :-
+	classico_par(TimeA, TimeB).
+clube_rival(TimeA, TimeB) :-
+	classico_par(TimeB, TimeA).
+
+eh_classico(TimeA, TimeB) :-
+	clube_rival(TimeA, TimeB).
+
+% Classificacao declarativa do tipo de jogo (abertura, final, classico, regular)
+classificar_tipo_jogo(1, _, _, abertura) :- !.
+classificar_tipo_jogo(38, _, _, final) :- !.
+classificar_tipo_jogo(Rodada, Mandante, Visitante, classico) :-
+	Rodada =\= 1,
+	Rodada =\= 38,
+	eh_classico(Mandante, Visitante),
+	!.
+classificar_tipo_jogo(Rodada, Mandante, Visitante, regular) :-
+	Rodada =\= 1,
+	Rodada =\= 38,
+	nao(eh_classico(Mandante, Visitante)).
+
+tipo_jogo_partida(PartidaId, TipoJogo) :-
+	partida(PartidaId, _, _, Mandante, Visitante, _, _, Rodada, _, _),
+	classificar_tipo_jogo(Rodada, Mandante, Visitante, TipoJogo).
+
 classificar_turno_jogo(Hora, manha) :-
 	Hora < 13,
 	!.
@@ -137,19 +170,21 @@ rotulo_turno_jogo(noite, 'Noite (Jogo Principal)').
 % ======================================================================
 
 preco_ingresso_dinamico(PartidaId, IngressoFinal, AdicIng) :-
-	partida(PartidaId, _, _, _, _, _, _, _, TipoJogo, Base),
+	partida(PartidaId, _, _, _, _, _, _, _, _, Base),
+	tipo_jogo_partida(PartidaId, TipoJogo),
 	adicional_ingresso_tipo(TipoJogo, AdicIng),
 	IngressoFinal is Base + AdicIng.
 
 acrescimo_evento_viagem(PartidaId, AdicIng, AdicDem, AcrescimoTotal) :-
-	partida(PartidaId, _, _, _, _, _, _, _, TipoJogo, _),
+	tipo_jogo_partida(PartidaId, TipoJogo),
 	adicional_ingresso_tipo(TipoJogo, AdicIng),
 	adicional_demanda_viagem(TipoJogo, AdicDem),
 	AcrescimoTotal is AdicIng + AdicDem.
 
 custo_viagem(Cidade, Dias, PartidaId, CustoTotal) :-
 	cidade(Cidade, _, _, _, Desloc, Diaria, _, _),
-	partida(PartidaId, Cidade, _, _, _, _, _, _, TipoJogo, Base),
+	partida(PartidaId, Cidade, _, _, _, _, _, _, _, Base),
+	tipo_jogo_partida(PartidaId, TipoJogo),
 	adicional_ingresso_tipo(TipoJogo, AdicIng),
 	adicional_demanda_viagem(TipoJogo, AdicDem),
 	IngressoFinal is Base + AdicIng,
@@ -198,7 +233,7 @@ bonus_time_favorito(Time, preferencial, _, Time, 32) :- !.
 bonus_time_favorito(_, _, _, _, 0).
 
 notas_futebol_cidade(Cidade, Estadio, [NotaEst|N12]) :-
-	estadio(Estadio, _, Cidade, _, _, NotaEst),
+	estadio(Estadio, _, _, _, _, NotaEst),
 	findall(N, atracao(_, Cidade, _, estadio, _, _, N), N1),
 	findall(N, atracao(_, Cidade, _, futebol, _, _, N), N2),
 	append(N1, N2, N12).
@@ -222,7 +257,8 @@ calcular_pontuacao(Cidade, PartidaId, Custo, Orcamento,
 	preferencias(TimeFav, ModoTime, PesoFut, PesoTur, PesoGas),
 	ScoreTotal, Detalhes) :-
 	partida(PartidaId, Cidade, Estadio, Mandante, Visitante, _, _,
-		_, TipoJogo, _),
+		_, _, _),
+	tipo_jogo_partida(PartidaId, TipoJogo),
 	bonus_time_favorito(TimeFav, ModoTime, Mandante, Visitante,
 		PtsTime),
 	pontos_tipo_jogo(TipoJogo, PtsPartida),
@@ -308,7 +344,8 @@ diagnosticar_busca([_|_], _, _, _,
 	clube(TimeFav, NomeFav, _, _),
 	atomic_list_concat(['Modo obrigatorio ativo: o motor Prolog ',
 		'restringiu a busca exclusivamente as partidas de ', NomeFav,
-		', garantindo prioridade maxima ao time favorito.'], Texto).
+		' (mandante ou visitante), garantindo prioridade maxima ao ',
+		'time favorito.'], Texto).
 diagnosticar_busca([_|_], _, _, _, _, []) :- !.
 diagnosticar_busca([], Orc, DataIni, Dias,
 	preferencias(TimeFav, obrigatorio, _, _, _), Diagnostico) :-
@@ -338,7 +375,7 @@ diagnosticar_falha_time_obrigatorio(TimeFav, _, DataIni, Dias,
 	[motivo(time_obrigatorio_sem_jogo_na_data, Texto)]) :-
 	clube(TimeFav, NomeFav, _, _),
 	formatar_data(DataIni, DataStr),
-	sugestoes_datas_time(TimeFav, SugestaoStr),
+	sugestoes_datas_time(TimeFav, DataIni, SugestaoStr),
 	atomic_list_concat(['Busca rigida sem resultado: ', NomeFav,
 		' nao possui partida agendada na janela iniciada em ', DataStr,
 		' (', Dias, ' dias). O modo obrigatorio nao substitui seu ',
@@ -347,7 +384,8 @@ diagnosticar_falha_time_obrigatorio(TimeFav, _, DataIni, Dias,
 explicar_jogos_time_bloqueados([], _, _, _, []).
 explicar_jogos_time_bloqueados([jogo_time(PId, Cid, _)|Resto], TimeFav,
 	Orc, Dias, Motivos) :-
-	partida(PId, Cid, EstId, Mand, Vis, DataP, _, Rodada, TipoJogo, _),
+	partida(PId, Cid, EstId, Mand, Vis, DataP, _, Rodada, _, _),
+	tipo_jogo_partida(PId, TipoJogo),
 	cidade(Cid, NomeCid, UF, _, _, _, DurMin, _),
 	estadio(EstId, NomeEst, _, _, _, _),
 	clube(TimeFav, NomeFav, _, _),
@@ -399,20 +437,43 @@ motivo_bloqueio_orcamento_time(NomeCid, Custo, Orc, _, _,
 		Excesso, '.'], Texto).
 motivo_bloqueio_orcamento_time(_, _, _, _, _, []).
 
-sugestoes_datas_time(TimeFav, Texto) :-
+sugestoes_datas_time(TimeFav, DataIni, Texto) :-
+	findall(Item,
+		formatar_partida_time_apos(TimeFav, DataIni, Item),
+		Proximas),
+	Proximas \= [],
+	!,
+	pegar_primeiros_n(5, Proximas, Top5),
+	atomic_list_concat(Top5, ' | ', ListaTxt),
+	atomic_list_concat(['Proximas rodadas do time na base 2026: ',
+		ListaTxt, '.'], Texto).
+sugestoes_datas_time(TimeFav, _, Texto) :-
 	findall(Item,
 		formatar_partida_time(TimeFav, Item),
 		Lista),
 	Lista \= [],
 	!,
-	atomic_list_concat(Lista, ' | ', ListaTxt),
+	pegar_primeiros_n(5, Lista, Top5),
+	atomic_list_concat(Top5, ' | ', ListaTxt),
 	atomic_list_concat(['Rodadas disponiveis do time na base 2026: ',
 		ListaTxt, '.'], Texto).
-sugestoes_datas_time(_, 'Nenhuma partida cadastrada para este clube.').
+sugestoes_datas_time(_, _, 'Nenhuma partida cadastrada para este clube.').
+
+formatar_partida_time_apos(TimeFav, DataIni, Item) :-
+	partida(PId, Cid, _, Mand, Vis, DataP, _, Rodada, _, _),
+	time_participa_partida(TimeFav, Mand, Vis),
+	data_para_ordinal(DataIni, OrdIni),
+	data_para_ordinal(DataP, OrdP),
+	OrdP >= OrdIni,
+	formatar_resumo_partida(PId, Cid, Mand, Vis, DataP, Rodada, Item).
 
 formatar_partida_time(TimeFav, Item) :-
-	partida(_, Cid, _, Mand, Vis, DataP, _, Rodada, TipoJogo, _),
+	partida(PId, Cid, _, Mand, Vis, DataP, _, Rodada, _, _),
 	time_participa_partida(TimeFav, Mand, Vis),
+	formatar_resumo_partida(PId, Cid, Mand, Vis, DataP, Rodada, Item).
+
+formatar_resumo_partida(PId, Cid, Mand, Vis, DataP, Rodada, Item) :-
+	tipo_jogo_partida(PId, TipoJogo),
 	cidade(Cid, NomeCid, UF, _, _, _, _, _),
 	clube(Mand, NomeM, _, _),
 	clube(Vis, NomeV, _, _),
@@ -519,13 +580,24 @@ motivo_data_lista(Cidade, DataIni, Dias,
 	!,
 	cidade(Cidade, Nome, _, _, _, _, _, _),
 	formatar_data(DataIni, DataStr),
-	proxima_data_sugestao(Cidade, SugestaoStr),
+	proxima_data_sugestao(Cidade, DataIni, SugestaoStr),
 	atomic_list_concat([Nome, ' nao possui partida agendada na janela ',
 		'iniciada em ', DataStr, ' (', Dias, ' dias). ', SugestaoStr],
 		Texto).
 motivo_data_lista(_, _, _, []).
 
-proxima_data_sugestao(Cidade, Texto) :-
+proxima_data_sugestao(Cidade, DataIni, Texto) :-
+	data_para_ordinal(DataIni, OrdIni),
+	partida(_, Cidade, _, Mand, Vis, DataAlt, _, Rodada, _, _),
+	data_para_ordinal(DataAlt, OrdAlt),
+	OrdAlt >= OrdIni,
+	!,
+	clube(Mand, NomeM, _, _),
+	clube(Vis, NomeV, _, _),
+	formatar_data(DataAlt, DataAltStr),
+	atomic_list_concat(['Proxima partida na Rodada ', Rodada, ': ',
+		NomeM, ' x ', NomeV, ' em ', DataAltStr, '.'], Texto).
+proxima_data_sugestao(Cidade, _, Texto) :-
 	partida(_, Cidade, _, Mand, Vis, DataAlt, _, Rodada, _, _),
 	!,
 	clube(Mand, NomeM, _, _),
@@ -533,7 +605,7 @@ proxima_data_sugestao(Cidade, Texto) :-
 	formatar_data(DataAlt, DataAltStr),
 	atomic_list_concat(['Partida disponivel na Rodada ', Rodada, ': ',
 		NomeM, ' x ', NomeV, ' em ', DataAltStr, '.'], Texto).
-proxima_data_sugestao(_, 'Nenhuma partida cadastrada na base local.').
+proxima_data_sugestao(_, _, 'Nenhuma partida cadastrada na base local.').
 
 motivo_orcamento_lista(Cidade, Orc, DataIni, Dias, TimeFav, ModoTime,
 	[motivo(orcamento_excedido, Texto)]) :-
@@ -572,7 +644,8 @@ justificar_escolha([Melhor|Resto], Prefs, Orcamento, Dias,
 	Detalhes = detalhes(PtsTime, PtsPart, PtsFut, PtsTur, PtsGas, _),
 	cidade(Cidade, NomeCid, _, _, _, _, DurMin, _),
 	partida(PartidaId, Cidade, EstId, Mand, Vis, DataP, _, Rodada,
-		TipoJogo, _),
+		_, _),
+	tipo_jogo_partida(PartidaId, TipoJogo),
 	clube(Mand, NomeM, _, _),
 	clube(Vis, NomeV, _, _),
 	estadio(EstId, NomeEst, _, _, _, _),
@@ -736,8 +809,39 @@ garantir_motivo_rebaixamento([], Nome1, Dif,
 garantir_motivo_rebaixamento(Lista, _, _, Lista).
 
 % ======================================================================
-% 6. MONTAGEM RECURSIVA DE ROTEIRO (2 A 4 DIAS) E AUDITORIAS LOGICAS
+% 6. FILTRO RIGOROSO DE TORCIDA / RIVALIDADE, ROTEIRO E AUDITORIAS
 % ======================================================================
+
+% Define o clube de torcida representado no roteiro:
+% - TimeFav \= nenhum -> representa o proprio TimeFav (casa ou fora)
+% - TimeFav == nenhum -> representa o Mandante da partida escolhida
+clube_torcida_referencia(nenhum, Mandante, Mandante) :- !.
+clube_torcida_referencia(TimeFav, _, TimeFav).
+
+clube_adversario_oposto(ClubeAtr, TimeRef, Mandante, Visitante) :-
+	TimeRef == Mandante,
+	ClubeAtr == Visitante,
+	TimeRef \== Visitante.
+clube_adversario_oposto(ClubeAtr, TimeRef, Mandante, Visitante) :-
+	TimeRef == Visitante,
+	ClubeAtr == Mandante,
+	TimeRef \== Mandante.
+
+% Bloqueia qualquer esquenta, concentracao ou tour de outro clube/rival
+atracao_compativel_torcida(Id,
+	ctx_torcida(TimeRef, Mandante, Visitante)) :-
+	atracao_torcida(Id, ClubeAtr, _),
+	!,
+	ClubeAtr == TimeRef,
+	nao(clube_rival(TimeRef, ClubeAtr)),
+	nao(clube_adversario_oposto(ClubeAtr, TimeRef, Mandante, Visitante)).
+atracao_compativel_torcida(Id, _) :-
+	nao(atracao_torcida(Id, _, _)).
+
+% Verifica se uma atracao do CSV fica proxima do estadio da partida
+atracao_proxima_estadio(Id, Cidade, EstId) :-
+	atracao_csv(Id, Cidade, _, _, nao, _, _, _, EstId, DistKm, _, _, _),
+	DistKm =< 6.0.
 
 % Regra explicita: nunca alocar atividade de esforco alto antes do jogo.
 esforco_pre_jogo_permitido(Esforco) :-
@@ -775,34 +879,38 @@ categorias_por_preferencia(preferencias(_, _, PF, PT, PG), Categorias) :-
 		Categorias).
 
 montar_roteiro(Cidade, PartidaId, DiaJogo, Dias, Prefs, Roteiro) :-
-	partida(PartidaId, Cidade, EstId, _, _, _, _, _, _, _),
-	estadio(EstId, _, Cidade, RegiaoEst, _, _),
+	Prefs = preferencias(TimeFav, _, _, _, _),
+	partida(PartidaId, Cidade, EstId, Mandante, Visitante, _, _, _, _, _),
+	estadio(EstId, _, _, RegiaoEst, _, _),
+	clube_torcida_referencia(TimeFav, Mandante, TimeRef),
+	CtxTorcida = ctx_torcida(TimeRef, Mandante, Visitante),
 	categorias_por_preferencia(Prefs, OrdemCats),
-	montar_dias(1, Dias, Cidade, PartidaId, RegiaoEst, DiaJogo,
-		OrdemCats, [], Roteiro).
+	montar_dias(1, Dias, Cidade, PartidaId, EstId, RegiaoEst, DiaJogo,
+		OrdemCats, CtxTorcida, [], Roteiro).
 
-montar_dias(DiaAtual, Dias, _, _, _, _, _, _, []) :-
+montar_dias(DiaAtual, Dias, _, _, _, _, _, _, _, _, []) :-
 	DiaAtual > Dias,
 	!.
-montar_dias(DiaAtual, Dias, Cidade, PartidaId, RegiaoEst, DiaJogo,
-	OrdemCats, Usadas,
+montar_dias(DiaAtual, Dias, Cidade, PartidaId, EstId, RegiaoEst, DiaJogo,
+	OrdemCats, CtxTorcida, Usadas,
 	[dia_roteiro(DiaAtual, 'Dia de Jogo', Ativs)|Resto]) :-
 	DiaAtual =:= DiaJogo,
 	!,
-	montar_dia_jogo(DiaAtual, Cidade, PartidaId, RegiaoEst, OrdemCats,
-		Usadas, NovasUsadas, Ativs),
+	montar_dia_jogo(DiaAtual, Cidade, PartidaId, EstId, RegiaoEst,
+		OrdemCats, CtxTorcida, Usadas, NovasUsadas, Ativs),
 	ProxDia is DiaAtual + 1,
-	montar_dias(ProxDia, Dias, Cidade, PartidaId, RegiaoEst, DiaJogo,
-		OrdemCats, NovasUsadas, Resto).
-montar_dias(DiaAtual, Dias, Cidade, PartidaId, RegiaoEst, DiaJogo,
-	OrdemCats, Usadas, [dia_roteiro(DiaAtual, Papel, Ativs)|Resto]) :-
+	montar_dias(ProxDia, Dias, Cidade, PartidaId, EstId, RegiaoEst,
+		DiaJogo, OrdemCats, CtxTorcida, NovasUsadas, Resto).
+montar_dias(DiaAtual, Dias, Cidade, PartidaId, EstId, RegiaoEst, DiaJogo,
+	OrdemCats, CtxTorcida, Usadas,
+	[dia_roteiro(DiaAtual, Papel, Ativs)|Resto]) :-
 	definir_papel_dia(DiaAtual, DiaJogo, Papel),
 	definir_limite_noite(DiaAtual, DiaJogo, LimiteNoite),
-	montar_dia_regular(DiaAtual, Cidade, RegiaoEst, OrdemCats,
-		LimiteNoite, Usadas, NovasUsadas, Ativs),
+	montar_dia_regular(DiaAtual, Cidade, EstId, RegiaoEst, OrdemCats,
+		LimiteNoite, CtxTorcida, Usadas, NovasUsadas, Ativs),
 	ProxDia is DiaAtual + 1,
-	montar_dias(ProxDia, Dias, Cidade, PartidaId, RegiaoEst, DiaJogo,
-		OrdemCats, NovasUsadas, Resto).
+	montar_dias(ProxDia, Dias, Cidade, PartidaId, EstId, RegiaoEst,
+		DiaJogo, OrdemCats, CtxTorcida, NovasUsadas, Resto).
 
 definir_papel_dia(1, _, 'Chegada e Experiencia Futebolistica') :- !.
 definir_papel_dia(DiaAtual, DiaJogo, 'Preparacao e Turismo Leve') :-
@@ -817,11 +925,12 @@ definir_limite_noite(DiaAtual, DiaJogo, sem_alto) :-
 	!.
 definir_limite_noite(_, _, livre).
 
-montar_dia_jogo(DiaAtual, Cidade, PartidaId, RegiaoEst, OrdemCats,
-	Usadas, UsadasFim, Ativs) :-
+montar_dia_jogo(DiaAtual, Cidade, PartidaId, EstId, RegiaoEst, OrdemCats,
+	CtxTorcida, Usadas, UsadasFim, Ativs) :-
 	partida(PartidaId, Cidade, EstId, Mand, Vis, _, horario(Hora, Min),
-		Rodada, TipoJogo, _),
-	estadio(EstId, NomeEst, Cidade, RegiaoEst, _, _),
+		Rodada, _, _),
+	tipo_jogo_partida(PartidaId, TipoJogo),
+	estadio(EstId, NomeEst, _, RegiaoEst, _, _),
 	clube(Mand, NomeM, _, _),
 	clube(Vis, NomeV, _, _),
 	nome_tipo_jogo(TipoJogo, RotuloTipo),
@@ -833,44 +942,53 @@ montar_dia_jogo(DiaAtual, Cidade, PartidaId, RegiaoEst, OrdemCats,
 		DescJogo),
 	AtivJogo = atividade(PartidaId, RotuloTurno, jogo, DescJogo,
 		futebol, medio, RegiaoEst),
-	montar_grade_dia_jogo(TurnoAtom, DiaAtual, Cidade, RegiaoEst,
-		OrdemCats, AtivJogo, [PartidaId|Usadas], UsadasFim, Ativs).
+	montar_grade_dia_jogo(TurnoAtom, DiaAtual, Cidade, EstId, RegiaoEst,
+		OrdemCats, CtxTorcida, AtivJogo, [PartidaId|Usadas],
+		UsadasFim, Ativs).
 
 % Turno MANHA: jogo abre o dia, seguido por pos-jogo a tarde e noite
-montar_grade_dia_jogo(manha, DiaAtual, Cidade, RegiaoEst, OrdemCats,
-	AtivJogo, Usadas, UsadasFim, [AtivJogo, AtivTarde, AtivNoite]) :-
+montar_grade_dia_jogo(manha, DiaAtual, Cidade, _, RegiaoEst, OrdemCats,
+	CtxTorcida, AtivJogo, Usadas, UsadasFim,
+	[AtivJogo, AtivTarde, AtivNoite]) :-
 	selecionar_pos_jogo(DiaAtual, 'Tarde (Pos-jogo)', Cidade, RegiaoEst,
-		[gastronomia|OrdemCats], sem_alto, Usadas, Usadas1, AtivTarde),
+		[gastronomia|OrdemCats], sem_alto, CtxTorcida, Usadas,
+		Usadas1, AtivTarde),
 	selecionar_pos_jogo(DiaAtual, 'Noite (Pos-jogo)', Cidade, RegiaoEst,
-		[gastronomia, turismo], leve, Usadas1, UsadasFim, AtivNoite).
+		[gastronomia, turismo], leve, CtxTorcida, Usadas1, UsadasFim,
+		AtivNoite).
 
 % Turno TARDE: pre-jogo leve/medio pela manha, jogo a tarde, pos-jogo a noite
-montar_grade_dia_jogo(tarde, DiaAtual, Cidade, RegiaoEst, _,
-	AtivJogo, Usadas, UsadasFim, [AtivPre, AtivJogo, AtivPos]) :-
-	selecionar_pre_jogo(DiaAtual, 'Manha (Pre-jogo)', Cidade, RegiaoEst,
-		[futebol, estadio, gastronomia, turismo], Usadas, Usadas1,
-		AtivPre),
+montar_grade_dia_jogo(tarde, DiaAtual, Cidade, EstId, RegiaoEst, _,
+	CtxTorcida, AtivJogo, Usadas, UsadasFim,
+	[AtivPre, AtivJogo, AtivPos]) :-
+	selecionar_pre_jogo(DiaAtual, 'Manha (Pre-jogo)', Cidade, EstId,
+		RegiaoEst, [futebol, estadio, gastronomia, turismo],
+		CtxTorcida, Usadas, Usadas1, AtivPre),
 	selecionar_pos_jogo(DiaAtual, 'Noite (Pos-jogo)', Cidade, RegiaoEst,
-		[gastronomia, turismo], leve, Usadas1, UsadasFim, AtivPos).
+		[gastronomia, turismo], leve, CtxTorcida, Usadas1, UsadasFim,
+		AtivPos).
 
-% Turno NOITE: manha turistica/gastronomica leve, pre-jogo proximo ao estadio a tarde, jogo a noite
-montar_grade_dia_jogo(noite, DiaAtual, Cidade, RegiaoEst, _,
-	AtivJogo, Usadas, UsadasFim, [AtivManha, AtivTarde, AtivJogo]) :-
+% Turno NOITE: manha leve, pre-jogo proximo ao estadio a tarde, jogo a noite
+montar_grade_dia_jogo(noite, DiaAtual, Cidade, EstId, RegiaoEst, _,
+	CtxTorcida, AtivJogo, Usadas, UsadasFim,
+	[AtivManha, AtivTarde, AtivJogo]) :-
 	selecionar_pre_jogo_manha(DiaAtual, 'Manha (Pre-jogo)', Cidade,
-		RegiaoEst, [turismo, gastronomia, futebol, estadio], Usadas,
-		Usadas1, AtivManha),
-	selecionar_pre_jogo(DiaAtual, 'Tarde (Pre-jogo)', Cidade, RegiaoEst,
-		[futebol, estadio, gastronomia, turismo], Usadas1, UsadasFim,
-		AtivTarde).
+		RegiaoEst, [turismo, gastronomia, futebol, estadio],
+		CtxTorcida, Usadas, Usadas1, AtivManha),
+	selecionar_pre_jogo(DiaAtual, 'Tarde (Pre-jogo)', Cidade, EstId,
+		RegiaoEst, [futebol, estadio, gastronomia, turismo],
+		CtxTorcida, Usadas1, UsadasFim, AtivTarde).
 
-selecionar_pre_jogo_manha(_, Turno, Cidade, _, Categorias, Usadas,
-	[Id|Usadas], atividade(Id, Turno, atracao, Nome, Cat, Esf, Regiao)) :-
+selecionar_pre_jogo_manha(_, Turno, Cidade, _, Categorias, CtxTorcida,
+	Usadas, [Id|Usadas],
+	atividade(Id, Turno, atracao, Nome, Cat, Esf, Regiao)) :-
 	member(Cat, Categorias),
 	atracao(Id, Cidade, Nome, Cat, Esf, Regiao, _),
 	esforco_pre_jogo_permitido(Esf),
+	atracao_compativel_torcida(Id, CtxTorcida),
 	nao(member(Id, Usadas)),
 	!.
-selecionar_pre_jogo_manha(DiaAtual, Turno, _, RegiaoEst, _, Usadas,
+selecionar_pre_jogo_manha(DiaAtual, Turno, _, RegiaoEst, _, _, Usadas,
 	[FallbackId|Usadas],
 	atividade(FallbackId, Turno, descanso,
 		'Passeio leve e almoco tranquilo antes do pre-jogo',
@@ -878,22 +996,39 @@ selecionar_pre_jogo_manha(DiaAtual, Turno, _, RegiaoEst, _, Usadas,
 	atomic_list_concat([descanso_manha_d, DiaAtual, '_', Turno],
 		FallbackId).
 
-selecionar_pre_jogo(_, Turno, Cidade, RegiaoEst, Categorias, Usadas,
-	[Id|Usadas], atividade(Id, Turno, atracao, Nome, Cat, Esf, Regiao)) :-
-	member(Cat, Categorias),
-	atracao(Id, Cidade, Nome, Cat, Esf, Regiao, _),
-	Regiao == RegiaoEst,
-	esforco_pre_jogo_permitido(Esf),
-	nao(member(Id, Usadas)),
-	!.
-selecionar_pre_jogo(_, Turno, Cidade, _, Categorias, Usadas,
-	[Id|Usadas], atividade(Id, Turno, atracao, Nome, Cat, Esf, Regiao)) :-
-	member(Cat, Categorias),
+% Prioridade 1 no pre-jogo: esquenta/concentracao da propria torcida TimeRef
+selecionar_pre_jogo(_, Turno, Cidade, _, _, _,
+	ctx_torcida(TimeRef, Mandante, Visitante), Usadas, [Id|Usadas],
+	atividade(Id, Turno, atracao, Nome, Cat, Esf, Regiao)) :-
+	atracao_torcida(Id, TimeRef, esquenta_torcida),
 	atracao(Id, Cidade, Nome, Cat, Esf, Regiao, _),
 	esforco_pre_jogo_permitido(Esf),
+	atracao_compativel_torcida(Id,
+		ctx_torcida(TimeRef, Mandante, Visitante)),
 	nao(member(Id, Usadas)),
 	!.
-selecionar_pre_jogo(DiaAtual, Turno, _, RegiaoEst, _, Usadas,
+% Prioridade 2 no pre-jogo: atracao na regiao ou proxima ao estadio da partida
+selecionar_pre_jogo(_, Turno, Cidade, EstId, RegiaoEst, Categorias,
+	CtxTorcida, Usadas, [Id|Usadas],
+	atividade(Id, Turno, atracao, Nome, Cat, Esf, Regiao)) :-
+	member(Cat, Categorias),
+	atracao(Id, Cidade, Nome, Cat, Esf, Regiao, _),
+	proxima_ou_mesma_regiao(Id, Cidade, EstId, Regiao, RegiaoEst),
+	esforco_pre_jogo_permitido(Esf),
+	atracao_compativel_torcida(Id, CtxTorcida),
+	nao(member(Id, Usadas)),
+	!.
+% Prioridade 3 no pre-jogo: qualquer atracao compativel leve/media na cidade
+selecionar_pre_jogo(_, Turno, Cidade, _, _, Categorias, CtxTorcida,
+	Usadas, [Id|Usadas],
+	atividade(Id, Turno, atracao, Nome, Cat, Esf, Regiao)) :-
+	member(Cat, Categorias),
+	atracao(Id, Cidade, Nome, Cat, Esf, Regiao, _),
+	esforco_pre_jogo_permitido(Esf),
+	atracao_compativel_torcida(Id, CtxTorcida),
+	nao(member(Id, Usadas)),
+	!.
+selecionar_pre_jogo(DiaAtual, Turno, _, _, RegiaoEst, _, _, Usadas,
 	[FallbackId|Usadas],
 	atividade(FallbackId, Turno, descanso,
 		'Caminhada leve e almoco proximo ao estadio',
@@ -901,14 +1036,22 @@ selecionar_pre_jogo(DiaAtual, Turno, _, RegiaoEst, _, Usadas,
 	atomic_list_concat([descanso_pre_d, DiaAtual, '_', Turno],
 		FallbackId).
 
-selecionar_pos_jogo(_, Turno, Cidade, _, Categorias, Limite, Usadas,
-	[Id|Usadas], atividade(Id, Turno, atracao, Nome, Cat, Esf, Regiao)) :-
+proxima_ou_mesma_regiao(_, _, _, Regiao, RegiaoEst) :-
+	Regiao == RegiaoEst,
+	!.
+proxima_ou_mesma_regiao(Id, Cidade, EstId, _, _) :-
+	atracao_proxima_estadio(Id, Cidade, EstId).
+
+selecionar_pos_jogo(_, Turno, Cidade, _, Categorias, Limite, CtxTorcida,
+	Usadas, [Id|Usadas],
+	atividade(Id, Turno, atracao, Nome, Cat, Esf, Regiao)) :-
 	member(Cat, Categorias),
 	atracao(Id, Cidade, Nome, Cat, Esf, Regiao, _),
 	esforco_compativel(Limite, Esf),
+	atracao_compativel_torcida(Id, CtxTorcida),
 	nao(member(Id, Usadas)),
 	!.
-selecionar_pos_jogo(DiaAtual, Turno, _, RegiaoEst, _, _, Usadas,
+selecionar_pos_jogo(DiaAtual, Turno, _, RegiaoEst, _, _, _, Usadas,
 	[FallbackId|Usadas],
 	atividade(FallbackId, Turno, descanso,
 		'Jantar leve e retorno tranquilo ao hotel apos a partida',
@@ -916,57 +1059,64 @@ selecionar_pos_jogo(DiaAtual, Turno, _, RegiaoEst, _, _, Usadas,
 	atomic_list_concat([descanso_pos_d, DiaAtual, '_', Turno],
 		FallbackId).
 
-montar_dia_regular(1, Cidade, RegiaoEst, OrdemCats, LimiteNoite,
-	Usadas, UsadasFim, [Ativ1, Ativ2]) :-
+montar_dia_regular(1, Cidade, EstId, RegiaoEst, OrdemCats, LimiteNoite,
+	CtxTorcida, Usadas, UsadasFim, [Ativ1, Ativ2]) :-
 	!,
-	selecionar_atracao_prioritaria(1, Cidade, RegiaoEst,
-		[estadio, futebol|OrdemCats], livre, 'Manha', Usadas,
-		Usadas1, Ativ1),
-	selecionar_atracao_prioritaria(1, Cidade, RegiaoEst, OrdemCats,
-		LimiteNoite, 'Tarde / Noite', Usadas1, UsadasFim, Ativ2).
-montar_dia_regular(DiaAtual, Cidade, RegiaoEst, OrdemCats, LimiteNoite,
-	Usadas, UsadasFim, [Ativ1, Ativ2]) :-
-	selecionar_atracao_prioritaria(DiaAtual, Cidade, RegiaoEst,
-		OrdemCats, livre, 'Manha', Usadas, Usadas1, Ativ1),
+	selecionar_atracao_prioritaria(1, Cidade, EstId, RegiaoEst,
+		[estadio, futebol|OrdemCats], livre, 'Manha', CtxTorcida,
+		Usadas, Usadas1, Ativ1),
+	selecionar_atracao_prioritaria(1, Cidade, EstId, RegiaoEst,
+		OrdemCats, LimiteNoite, 'Tarde / Noite', CtxTorcida,
+		Usadas1, UsadasFim, Ativ2).
+montar_dia_regular(DiaAtual, Cidade, EstId, RegiaoEst, OrdemCats,
+	LimiteNoite, CtxTorcida, Usadas, UsadasFim, [Ativ1, Ativ2]) :-
+	selecionar_atracao_prioritaria(DiaAtual, Cidade, EstId, RegiaoEst,
+		OrdemCats, livre, 'Manha', CtxTorcida, Usadas, Usadas1,
+		Ativ1),
 	rotacionar_lista(OrdemCats, OrdemCats2),
-	selecionar_atracao_prioritaria(DiaAtual, Cidade, RegiaoEst,
-		OrdemCats2, LimiteNoite, 'Tarde / Noite', Usadas1, UsadasFim,
-		Ativ2).
+	selecionar_atracao_prioritaria(DiaAtual, Cidade, EstId, RegiaoEst,
+		OrdemCats2, LimiteNoite, 'Tarde / Noite', CtxTorcida,
+		Usadas1, UsadasFim, Ativ2).
 
 rotacionar_lista([], []).
 rotacionar_lista([H|T], Rot) :-
 	append(T, [H], Rot).
 
-% Para categorias estadio/futebol, prioriza a regiao do estadio da partida
-selecionar_atracao_prioritaria(_, Cidade, RegiaoEst, [Cat|_],
-	LimiteEsforco, Turno, Usadas, [Id|Usadas],
+% Para categorias estadio/futebol, prioriza regiao do estadio e respeita torcida
+selecionar_atracao_prioritaria(_, Cidade, EstId, RegiaoEst, [Cat|_],
+	LimiteEsforco, Turno, CtxTorcida, Usadas, [Id|Usadas],
 	atividade(Id, Turno, atracao, Nome, Cat, Esf, Regiao)) :-
 	categoria_estadio_futebol(Cat),
 	atracao(Id, Cidade, Nome, Cat, Esf, Regiao, _),
-	Regiao == RegiaoEst,
+	proxima_ou_mesma_regiao(Id, Cidade, EstId, Regiao, RegiaoEst),
 	esforco_compativel(LimiteEsforco, Esf),
+	atracao_compativel_torcida(Id, CtxTorcida),
 	nao(member(Id, Usadas)),
 	!.
-selecionar_atracao_prioritaria(_, Cidade, _, [Cat|_], LimiteEsforco,
-	Turno, Usadas, [Id|Usadas],
+selecionar_atracao_prioritaria(_, Cidade, _, _, [Cat|_], LimiteEsforco,
+	Turno, CtxTorcida, Usadas, [Id|Usadas],
 	atividade(Id, Turno, atracao, Nome, Cat, Esf, Regiao)) :-
 	atracao(Id, Cidade, Nome, Cat, Esf, Regiao, _),
 	esforco_compativel(LimiteEsforco, Esf),
+	atracao_compativel_torcida(Id, CtxTorcida),
 	nao(member(Id, Usadas)),
 	!.
-selecionar_atracao_prioritaria(DiaAtual, Cidade, RegiaoEst,
-	[_|RestoCats], LimiteEsforco, Turno, Usadas, NovasUsadas, Ativ) :-
-	selecionar_atracao_prioritaria(DiaAtual, Cidade, RegiaoEst,
-		RestoCats, LimiteEsforco, Turno, Usadas, NovasUsadas, Ativ).
-selecionar_atracao_prioritaria(_, Cidade, _, [], LimiteEsforco, Turno,
-	Usadas, [Id|Usadas],
+selecionar_atracao_prioritaria(DiaAtual, Cidade, EstId, RegiaoEst,
+	[_|RestoCats], LimiteEsforco, Turno, CtxTorcida, Usadas,
+	NovasUsadas, Ativ) :-
+	selecionar_atracao_prioritaria(DiaAtual, Cidade, EstId, RegiaoEst,
+		RestoCats, LimiteEsforco, Turno, CtxTorcida, Usadas,
+		NovasUsadas, Ativ).
+selecionar_atracao_prioritaria(_, Cidade, _, _, [], LimiteEsforco, Turno,
+	CtxTorcida, Usadas, [Id|Usadas],
 	atividade(Id, Turno, atracao, Nome, Cat, Esf, Regiao)) :-
 	atracao(Id, Cidade, Nome, Cat, Esf, Regiao, _),
 	esforco_compativel(LimiteEsforco, Esf),
+	atracao_compativel_torcida(Id, CtxTorcida),
 	nao(member(Id, Usadas)),
 	!.
-selecionar_atracao_prioritaria(DiaAtual, _, RegiaoEst, [], _, Turno,
-	Usadas, [FallbackId|Usadas],
+selecionar_atracao_prioritaria(DiaAtual, _, _, RegiaoEst, [], _, Turno,
+	_, Usadas, [FallbackId|Usadas],
 	atividade(FallbackId, Turno, descanso,
 		'Tempo livre para explorar cafe local ou descansar',
 		gastronomia, baixo, RegiaoEst)) :-
@@ -1014,6 +1164,19 @@ roteiro_sem_duplicacoes(Roteiro) :-
 	extrair_ids_roteiro(Roteiro, Ids),
 	lista_sem_duplicatas(Ids).
 
+% Auditoria 4: nenhuma atracao de torcida rival ou adversaria no roteiro
+roteiro_respeita_torcida(Roteiro, TimeFav, PartidaId) :-
+	partida(PartidaId, _, _, Mandante, Visitante, _, _, _, _, _),
+	clube_torcida_referencia(TimeFav, Mandante, TimeRef),
+	CtxTorcida = ctx_torcida(TimeRef, Mandante, Visitante),
+	extrair_ids_roteiro(Roteiro, Ids),
+	todos_ids_respeitam_torcida(Ids, CtxTorcida).
+
+todos_ids_respeitam_torcida([], _).
+todos_ids_respeitam_torcida([Id|Resto], CtxTorcida) :-
+	atracao_compativel_torcida(Id, CtxTorcida),
+	todos_ids_respeitam_torcida(Resto, CtxTorcida).
+
 extrair_ids_roteiro([], []).
 extrair_ids_roteiro([dia_roteiro(_, _, Ativs)|Resto], TodosIds) :-
 	extrair_ids_atividades(Ativs, IdsDia),
@@ -1059,12 +1222,14 @@ executar_planejamento_json(Orcamento, DataInicio, Dias, TimeFav,
 	status_esforco(Ranking, Roteiro, RegraEsforcoOk),
 	status_dias_completos(Ranking, Roteiro, Dias, DiasOk),
 	status_sem_duplicacoes(Roteiro, SemDupOk),
+	status_torcida(Ranking, Roteiro, TimeFav, TorcidaOk),
 	write('{'),
 	write('"status":"ok",'),
 	write('"modo_time":'), json_string(ModoTime),
 	write(',"regra_esforco_pre_jogo_ok":'), json_bool(RegraEsforcoOk),
 	write(',"roteiro_dias_completos_ok":'), json_bool(DiasOk),
 	write(',"roteiro_sem_duplicacoes_ok":'), json_bool(SemDupOk),
+	write(',"roteiro_torcida_compativel_ok":'), json_bool(TorcidaOk),
 	write(',"diagnostico_busca":'),
 	json_lista_motivos(DiagnosticoBusca),
 	write(',"ranking":'),
@@ -1097,6 +1262,13 @@ status_sem_duplicacoes(Roteiro, true) :-
 	!.
 status_sem_duplicacoes(_, false).
 
+status_torcida([], _, _, true) :- !.
+status_torcida([avaliacao(_, _, PartidaId, _, _, _)|_], Roteiro,
+	TimeFav, true) :-
+	roteiro_respeita_torcida(Roteiro, TimeFav, PartidaId),
+	!.
+status_torcida(_, _, _, false).
+
 executar_roteiro_json(Cidade, PartidaId, DiaJogo, Dias, TimeFav,
 	ModoTime, PesoFut, PesoTur, PesoGas) :-
 	Prefs = preferencias(TimeFav, ModoTime, PesoFut, PesoTur, PesoGas),
@@ -1104,11 +1276,13 @@ executar_roteiro_json(Cidade, PartidaId, DiaJogo, Dias, TimeFav,
 	status_esforco_roteiro(Roteiro, DiaJogo, RegraEsforcoOk),
 	status_dias_roteiro(Roteiro, Dias, DiasOk),
 	status_sem_duplicacoes(Roteiro, SemDupOk),
+	status_torcida_roteiro(Roteiro, TimeFav, PartidaId, TorcidaOk),
 	write('{'),
 	write('"status":"ok",'),
 	write('"regra_esforco_pre_jogo_ok":'), json_bool(RegraEsforcoOk),
 	write(',"roteiro_dias_completos_ok":'), json_bool(DiasOk),
 	write(',"roteiro_sem_duplicacoes_ok":'), json_bool(SemDupOk),
+	write(',"roteiro_torcida_compativel_ok":'), json_bool(TorcidaOk),
 	write(',"roteiro":'),
 	json_lista_roteiro(Roteiro),
 	write('}'),
@@ -1124,6 +1298,11 @@ status_dias_roteiro(Roteiro, Dias, true) :-
 	!.
 status_dias_roteiro(_, _, false).
 
+status_torcida_roteiro(Roteiro, TimeFav, PartidaId, true) :-
+	roteiro_respeita_torcida(Roteiro, TimeFav, PartidaId),
+	!.
+status_torcida_roteiro(_, _, _, false).
+
 exportar_catalogo_json :-
 	findall(c(Id, Nome, UF, Reg, Desloc, Diaria, DurMin, Perfil),
 		cidade(Id, Nome, UF, Reg, Desloc, Diaria, DurMin, Perfil),
@@ -1131,8 +1310,8 @@ exportar_catalogo_json :-
 	findall(cl(Id, Nome, Cid),
 		clube(Id, Nome, Cid, _),
 		Clubes),
-	findall(p(Id, Cid, Est, Mand, Vis, Data, Hor, Rod, Tipo, Base),
-		partida(Id, Cid, Est, Mand, Vis, Data, Hor, Rod, Tipo, Base),
+	findall(p(Id, Cid, Est, Mand, Vis, Data, Hor, Rod, Base),
+		partida(Id, Cid, Est, Mand, Vis, Data, Hor, Rod, _, Base),
 		Partidas),
 	write('{'),
 	write('"cidades":'),
@@ -1244,13 +1423,13 @@ json_itens_partidas([X|T]) :-
 	write(','),
 	json_itens_partidas(T).
 
-json_item_partida(p(Id, Cid, Est, Mand, Vis, Data, Hor, Rod, Tipo,
-	Base)) :-
+json_item_partida(p(Id, Cid, Est, Mand, Vis, Data, Hor, Rod, Base)) :-
 	cidade(Cid, NomeCid, UF, Reg, _, _, _, _),
 	nome_regiao(Reg, NomeReg),
 	clube(Mand, NomeM, _, _),
 	clube(Vis, NomeV, _, _),
 	estadio(Est, NomeEst, _, _, _, _),
+	tipo_jogo_partida(Id, Tipo),
 	nome_tipo_jogo(Tipo, RotuloTipo),
 	preco_ingresso_dinamico(Id, IngFinal, AdicIng),
 	acrescimo_evento_viagem(Id, _, AdicDem, AcrescTotal),
@@ -1298,7 +1477,8 @@ json_item_ranking(avaliacao(Score, Cidade, PartidaId, DiaJogo, Custo,
 	cidade(Cidade, NomeCid, UF, Reg, _, _, DurMin, Perfil),
 	nome_regiao(Reg, NomeReg),
 	partida(PartidaId, Cidade, Est, Mand, Vis, Data, Hor, Rodada,
-		TipoJogo, Base),
+		_, Base),
+	tipo_jogo_partida(PartidaId, TipoJogo),
 	Hor = horario(Hora, _),
 	classificar_turno_jogo(Hora, TurnoJogo),
 	clube(Mand, NomeM, _, _),
@@ -1391,7 +1571,27 @@ json_item_atividade(atividade(Id, Turno, Tipo, Nome, Cat, Esf, Regiao)) :-
 	write(',"categoria":'), json_string(Cat),
 	write(',"esforco":'), json_string(Esf),
 	write(',"regiao":'), json_string(Regiao),
+	json_extras_atracao(Id),
 	write('}').
+
+json_extras_atracao(Id) :-
+	atracao_csv(Id, _, _, Municipio, ForaSede, _, _, Subcat, _,
+		DistKm, TempoMin, PrecoBrl, Bairro),
+	!,
+	write(',"municipio":'), json_string(Municipio),
+	write(',"fora_municipio_sede":'), json_string(ForaSede),
+	write(',"subcategoria":'), json_string(Subcat),
+	write(',"distancia_min_km":'), write(DistKm),
+	write(',"tempo_estimado_min":'), write(TempoMin),
+	write(',"preco_entrada_brl":'), write(PrecoBrl),
+	write(',"bairro_regiao":'), json_string(Bairro).
+json_extras_atracao(Id) :-
+	atracao_torcida(Id, Clube, TipoVinc),
+	!,
+	clube(Clube, NomeClube, _, _),
+	write(',"clube_vinculado":'), json_string(NomeClube),
+	write(',"tipo_vinculo":'), json_string(TipoVinc).
+json_extras_atracao(_).
 
 json_lista_motivos(Lista) :-
 	write('['),

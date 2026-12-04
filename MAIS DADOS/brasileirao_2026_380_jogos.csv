@@ -1,0 +1,381 @@
+﻿jogo_id,rodada,data,horario,mandante,visitante,estadio,cidade,estado,uf
+1,1,2026-01-28,19:30,Fluminense,Grêmio,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+2,1,2026-01-29,21:30,Botafogo,Cruzeiro,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+3,1,2026-01-28,21:30,São Paulo,Flamengo,Morumbis,São Paulo,São Paulo,SP
+4,1,2026-01-28,20:00,Corinthians,Bahia,Vila Belmiro,Santos,São Paulo,SP
+5,1,2026-01-29,20:00,Mirassol,Vasco da Gama,José M. C. Maia,Mirassol,São Paulo,SP
+6,1,2026-01-28,19:00,Atlético,Palmeiras,Arena MRV,Belo Horizonte,Minas Gerais,MG
+7,1,2026-01-28,19:00,Internacional,Athletico,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+8,1,2026-01-28,19:00,Coritiba,Red Bull Bragantino,Couto Pereira,Curitiba,Paraná,PR
+9,1,2026-01-28,19:00,Vitória,Remo,Barradão,Salvador,Bahia,BA
+10,1,2026-01-28,20:00,Chapecoense,Santos,Arena Condá,Chapecó,Santa Catarina,SC
+11,2,2026-02-04,19:00,Flamengo,Internacional,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+12,2,2026-02-05,20:00,Vasco da Gama,Chapecoense,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+13,2,2026-02-04,20:00,Santos,São Paulo,Vila Belmiro,Santos,São Paulo,SP
+14,2,2026-02-04,21:30,Palmeiras,Vitória,Arena Barueri,Barueri,São Paulo,SP
+15,2,2026-02-04,19:00,Red Bull Bragantino,Atlético,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+16,2,2026-02-05,21:30,Cruzeiro,Coritiba,Mineirão,Belo Horizonte,Minas Gerais,MG
+17,2,2026-02-04,21:30,Grêmio,Botafogo,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+18,2,2026-02-19,19:30,Athletico,Corinthians,Arena da Baixada,Curitiba,Paraná,PR
+19,2,2026-02-05,19:00,Bahia,Fluminense,Arena Fonte Nova,Salvador,Bahia,BA
+20,2,2026-02-04,20:00,Remo,Mirassol,Mangueirão,Belém,Pará,PA
+21,3,2026-02-12,19:30,Fluminense,Botafogo,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+22,3,2026-02-11,21:30,Vasco da Gama,Bahia,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+23,3,2026-02-11,21:30,São Paulo,Grêmio,Morumbis,São Paulo,São Paulo,SP
+24,3,2026-02-12,20:00,Corinthians,Red Bull Bragantino,Neo Química Arena,São Paulo,São Paulo,SP
+25,3,2026-02-11,19:00,Mirassol,Cruzeiro,José M. C. Maia,Mirassol,São Paulo,SP
+26,3,2026-02-11,20:00,Atlético,Remo,Arena MRV,Belo Horizonte,Minas Gerais,MG
+27,3,2026-02-12,21:30,Internacional,Palmeiras,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+28,3,2026-02-12,19:00,Athletico,Santos,Arena da Baixada,Curitiba,Paraná,PR
+29,3,2026-02-10,21:30,Vitória,Flamengo,Barradão,Salvador,Bahia,BA
+30,3,2026-02-11,19:00,Chapecoense,Coritiba,Arena Condá,Chapecó,Santa Catarina,SC
+31,4,2026-09-02,19:30,Flamengo,Mirassol,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+32,4,2026-07-23,19:30,Botafogo,Vitória,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+33,4,2026-02-26,19:00,Santos,Vasco da Gama,Vila Belmiro,Santos,São Paulo,SP
+34,4,2026-02-25,21:30,Palmeiras,Fluminense,Arena Barueri,Barueri,São Paulo,SP
+35,4,2026-02-25,19:00,Red Bull Bragantino,Athletico,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+36,4,2026-02-25,20:00,Cruzeiro,Corinthians,Mineirão,Belo Horizonte,Minas Gerais,MG
+37,4,2026-02-25,21:30,Grêmio,Atlético,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+38,4,2026-02-25,19:30,Coritiba,São Paulo,Couto Pereira,Curitiba,Paraná,PR
+39,4,2026-07-17,19:30,Bahia,Chapecoense,Arena Fonte Nova,Salvador,Bahia,BA
+40,4,2026-02-25,19:00,Remo,Internacional,Mangueirão,Belém,Pará,PA
+41,5,2026-03-11,21:30,Flamengo,Cruzeiro,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+42,5,2026-03-12,19:30,Vasco da Gama,Palmeiras,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+43,5,2026-03-12,20:00,São Paulo,Chapecoense,Canindé,São Paulo,São Paulo,SP
+44,5,2026-03-11,21:30,Corinthians,Coritiba,Neo Química Arena,São Paulo,São Paulo,SP
+45,5,2026-03-10,21:30,Mirassol,Santos,José M. C. Maia,Mirassol,São Paulo,SP
+46,5,2026-03-11,19:00,Atlético,Internacional,Arena MRV,Belo Horizonte,Minas Gerais,MG
+47,5,2026-03-12,21:30,Grêmio,Red Bull Bragantino,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+48,5,2026-03-29,19:30,Athletico,Botafogo,Arena da Baixada,Curitiba,Paraná,PR
+49,5,2026-03-11,20:00,Bahia,Vitória,Arena Fonte Nova,Salvador,Bahia,BA
+50,5,2026-03-12,19:00,Remo,Fluminense,Mangueirão,Belém,Pará,PA
+51,6,2026-03-15,16:00,Fluminense,Athletico,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+52,6,2026-03-14,20:30,Botafogo,Flamengo,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+53,6,2026-03-15,16:00,Santos,Corinthians,Vila Belmiro,Santos,São Paulo,SP
+54,6,2026-03-15,18:30,Palmeiras,Mirassol,Allianz Parque,São Paulo,São Paulo,SP
+55,6,2026-03-15,20:30,Red Bull Bragantino,São Paulo,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+56,6,2026-03-15,20:30,Cruzeiro,Vasco da Gama,Mineirão,Belo Horizonte,Minas Gerais,MG
+57,6,2026-03-15,16:00,Internacional,Bahia,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+58,6,2026-03-15,18:30,Coritiba,Remo,Couto Pereira,Curitiba,Paraná,PR
+59,6,2026-03-14,18:30,Vitória,Atlético,Barradão,Salvador,Bahia,BA
+60,6,2026-03-16,20:00,Chapecoense,Grêmio,Arena Condá,Chapecó,Santa Catarina,SC
+61,7,2026-03-19,20:00,Flamengo,Remo,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+62,7,2026-03-18,21:30,Vasco da Gama,Fluminense,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+63,7,2026-03-18,21:30,Santos,Internacional,Vila Belmiro,Santos,São Paulo,SP
+64,7,2026-03-18,19:00,Palmeiras,Botafogo,Allianz Parque,São Paulo,São Paulo,SP
+65,7,2026-03-18,20:00,Mirassol,Coritiba,José M. C. Maia,Mirassol,São Paulo,SP
+66,7,2026-03-18,20:00,Atlético,São Paulo,Arena MRV,Belo Horizonte,Minas Gerais,MG
+67,7,2026-03-19,19:00,Grêmio,Vitória,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+68,7,2026-03-18,19:30,Athletico,Cruzeiro,Arena da Baixada,Curitiba,Paraná,PR
+69,7,2026-03-18,19:00,Bahia,Red Bull Bragantino,Arena Fonte Nova,Salvador,Bahia,BA
+70,7,2026-03-19,21:30,Chapecoense,Corinthians,Arena Condá,Chapecó,Santa Catarina,SC
+71,8,2026-03-21,18:30,Fluminense,Atlético,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+72,8,2026-03-22,16:00,Vasco da Gama,Grêmio,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+73,8,2026-03-21,21:00,São Paulo,Palmeiras,Morumbis,São Paulo,São Paulo,SP
+74,8,2026-03-22,20:30,Corinthians,Flamengo,Neo Química Arena,São Paulo,São Paulo,SP
+75,8,2026-03-21,16:00,Red Bull Bragantino,Botafogo,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+76,8,2026-03-22,16:00,Cruzeiro,Santos,Mineirão,Belo Horizonte,Minas Gerais,MG
+77,8,2026-03-22,18:30,Internacional,Chapecoense,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+78,8,2026-03-22,16:00,Athletico,Coritiba,Arena da Baixada,Curitiba,Paraná,PR
+79,8,2026-03-22,18:30,Vitória,Mirassol,Barradão,Salvador,Bahia,BA
+80,8,2026-03-22,16:00,Remo,Bahia,Mangueirão,Belém,Pará,PA
+81,9,2026-04-01,21:30,Fluminense,Corinthians,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+82,9,2026-04-01,19:30,Botafogo,Mirassol,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+83,9,2026-04-02,19:00,Santos,Remo,Vila Belmiro,Santos,São Paulo,SP
+84,9,2026-04-02,21:30,Palmeiras,Grêmio,Arena Barueri,Barueri,São Paulo,SP
+85,9,2026-04-02,21:30,Red Bull Bragantino,Flamengo,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+86,9,2026-04-01,20:00,Cruzeiro,Vitória,Mineirão,Belo Horizonte,Minas Gerais,MG
+87,9,2026-04-01,19:30,Internacional,São Paulo,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+88,9,2026-04-01,20:30,Coritiba,Vasco da Gama,Couto Pereira,Curitiba,Paraná,PR
+89,9,2026-04-01,20:00,Bahia,Athletico,Arena Fonte Nova,Salvador,Bahia,BA
+90,9,2026-04-02,19:00,Chapecoense,Atlético,Arena Condá,Chapecó,Santa Catarina,SC
+91,10,2026-04-05,17:30,Flamengo,Santos,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+92,10,2026-04-04,21:00,Vasco da Gama,Botafogo,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+93,10,2026-04-04,18:30,São Paulo,Cruzeiro,Morumbis,São Paulo,São Paulo,SP
+94,10,2026-04-05,19:30,Corinthians,Internacional,Neo Química Arena,São Paulo,São Paulo,SP
+95,10,2026-04-05,20:00,Mirassol,Red Bull Bragantino,José M. C. Maia,Mirassol,São Paulo,SP
+96,10,2026-04-05,17:30,Atlético,Athletico,Arena MRV,Belo Horizonte,Minas Gerais,MG
+97,10,2026-04-05,20:30,Grêmio,Remo,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+98,10,2026-04-04,20:30,Coritiba,Fluminense,Couto Pereira,Curitiba,Paraná,PR
+99,10,2026-04-05,19:30,Bahia,Palmeiras,Arena Fonte Nova,Salvador,Bahia,BA
+100,10,2026-04-05,16:00,Chapecoense,Vitória,Arena Condá,Chapecó,Santa Catarina,SC
+101,11,2026-04-12,18:00,Fluminense,Flamengo,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+102,11,2026-04-12,16:00,Botafogo,Coritiba,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+103,11,2026-04-11,20:00,Santos,Atlético,Vila Belmiro,Santos,São Paulo,SP
+104,11,2026-04-12,18:30,Corinthians,Palmeiras,Neo Química Arena,São Paulo,São Paulo,SP
+105,11,2026-04-11,18:30,Mirassol,Bahia,José M. C. Maia,Mirassol,São Paulo,SP
+106,11,2026-04-12,18:30,Cruzeiro,Red Bull Bragantino,Mineirão,Belo Horizonte,Minas Gerais,MG
+107,11,2026-04-11,20:30,Internacional,Grêmio,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+108,11,2026-04-12,11:00,Athletico,Chapecoense,Arena da Baixada,Curitiba,Paraná,PR
+109,11,2026-04-11,16:30,Vitória,São Paulo,Barradão,Salvador,Bahia,BA
+110,11,2026-04-11,16:30,Remo,Vasco da Gama,Mangueirão,Belém,Pará,PA
+111,12,2026-04-19,19:30,Flamengo,Bahia,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+112,12,2026-04-18,18:30,Vasco da Gama,São Paulo,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+113,12,2026-04-19,16:00,Santos,Fluminense,Vila Belmiro,Santos,São Paulo,SP
+114,12,2026-04-19,18:30,Palmeiras,Athletico,Allianz Parque,São Paulo,São Paulo,SP
+115,12,2026-04-19,18:30,Red Bull Bragantino,Remo,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+116,12,2026-04-18,20:30,Cruzeiro,Grêmio,Mineirão,Belo Horizonte,Minas Gerais,MG
+117,12,2026-04-19,11:00,Internacional,Mirassol,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+118,12,2026-04-19,16:00,Coritiba,Atlético,Couto Pereira,Curitiba,Paraná,PR
+119,12,2026-04-18,20:00,Vitória,Corinthians,Barradão,Salvador,Bahia,BA
+120,12,2026-04-18,18:30,Chapecoense,Botafogo,Arena Condá,Chapecó,Santa Catarina,SC
+121,13,2026-04-26,20:30,Fluminense,Chapecoense,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+122,13,2026-04-25,18:30,Botafogo,Internacional,Mané Garrincha,Brasília,Distrito Federal,DF
+123,13,2026-04-25,21:00,São Paulo,Mirassol,Brinco de Ouro,Campinas,São Paulo,SP
+124,13,2026-04-26,16:00,Corinthians,Vasco da Gama,Neo Química Arena,São Paulo,São Paulo,SP
+125,13,2026-04-26,18:30,Red Bull Bragantino,Palmeiras,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+126,13,2026-04-26,20:30,Atlético,Flamengo,Arena MRV,Belo Horizonte,Minas Gerais,MG
+127,13,2026-04-26,16:00,Grêmio,Coritiba,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+128,13,2026-04-26,18:30,Athletico,Vitória,Arena da Baixada,Curitiba,Paraná,PR
+129,13,2026-04-25,18:30,Bahia,Santos,Arena Fonte Nova,Salvador,Bahia,BA
+130,13,2026-04-25,18:30,Remo,Cruzeiro,Baenão,Belém,Pará,PA
+131,14,2026-05-03,16:00,Flamengo,Vasco da Gama,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+132,14,2026-05-02,16:00,Botafogo,Remo,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+133,14,2026-05-03,16:00,São Paulo,Bahia,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+134,14,2026-05-02,18:30,Palmeiras,Santos,Allianz Parque,São Paulo,São Paulo,SP
+135,14,2026-05-03,20:30,Mirassol,Corinthians,José M. C. Maia,Mirassol,São Paulo,SP
+136,14,2026-05-02,21:00,Cruzeiro,Atlético,Mineirão,Belo Horizonte,Minas Gerais,MG
+137,14,2026-05-03,18:30,Internacional,Fluminense,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+138,14,2026-05-02,20:30,Athletico,Grêmio,Arena da Baixada,Curitiba,Paraná,PR
+139,14,2026-05-02,18:30,Vitória,Coritiba,Barradão,Salvador,Bahia,BA
+140,14,2026-05-03,18:30,Chapecoense,Red Bull Bragantino,Arena Condá,Chapecó,Santa Catarina,SC
+141,15,2026-05-09,18:00,Fluminense,Vitória,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+142,15,2026-05-10,20:30,Vasco da Gama,Athletico,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+143,15,2026-05-10,18:30,Santos,Red Bull Bragantino,Vila Belmiro,Santos,São Paulo,SP
+144,15,2026-05-10,18:30,Corinthians,São Paulo,Neo Química Arena,São Paulo,São Paulo,SP
+145,15,2026-05-10,18:30,Mirassol,Chapecoense,José M. C. Maia,Mirassol,São Paulo,SP
+146,15,2026-05-10,16:00,Atlético,Botafogo,Arena MRV,Belo Horizonte,Minas Gerais,MG
+147,15,2026-05-10,19:30,Grêmio,Flamengo,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+148,15,2026-05-09,16:00,Coritiba,Internacional,Couto Pereira,Curitiba,Paraná,PR
+149,15,2026-05-09,21:00,Bahia,Cruzeiro,Arena Fonte Nova,Salvador,Bahia,BA
+150,15,2026-05-10,16:00,Remo,Palmeiras,Mangueirão,Belém,Pará,PA
+151,16,2026-05-16,19:00,Fluminense,São Paulo,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+152,16,2026-05-17,16:00,Botafogo,Corinthians,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+153,16,2026-05-17,11:00,Santos,Coritiba,Neo Química Arena,São Paulo,São Paulo,SP
+154,16,2026-05-16,21:00,Palmeiras,Cruzeiro,Arena Barueri,São Paulo,São Paulo,SP
+155,16,2026-05-17,18:30,Red Bull Bragantino,Vitória,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+156,16,2026-05-16,18:30,Atlético,Mirassol,Arena MRV,Belo Horizonte,Minas Gerais,MG
+157,16,2026-05-16,18:30,Internacional,Vasco da Gama,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+158,16,2026-05-17,19:30,Athletico,Flamengo,Arena da Baixada,Curitiba,Paraná,PR
+159,16,2026-05-17,16:00,Bahia,Grêmio,Arena Fonte Nova,Salvador,Bahia,BA
+160,16,2026-05-17,18:30,Chapecoense,Remo,Arena Condá,Chapecó,Santa Catarina,SC
+161,17,2026-05-23,21:00,Flamengo,Palmeiras,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+162,17,2026-05-24,20:30,Vasco da Gama,Red Bull Bragantino,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+163,17,2026-05-23,17:00,São Paulo,Botafogo,Morumbis,São Paulo,São Paulo,SP
+164,17,2026-05-24,18:30,Corinthians,Atlético,Neo Química Arena,São Paulo,São Paulo,SP
+165,17,2026-05-23,19:00,Mirassol,Fluminense,José M. C. Maia,Mirassol,São Paulo,SP
+166,17,2026-05-24,16:00,Cruzeiro,Chapecoense,Mineirão,Belo Horizonte,Minas Gerais,MG
+167,17,2026-05-23,19:00,Grêmio,Santos,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+168,17,2026-05-25,20:00,Coritiba,Bahia,Couto Pereira,Curitiba,Paraná,PR
+169,17,2026-05-23,17:00,Vitória,Internacional,Barradão,Salvador,Bahia,BA
+170,17,2026-05-24,16:00,Remo,Athletico,Mangueirão,Belém,Pará,PA
+171,18,2026-05-30,16:00,Flamengo,Coritiba,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+172,18,2026-05-31,16:00,Vasco da Gama,Atlético,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+173,18,2026-05-30,20:00,Santos,Vitória,Vila Belmiro,Santos,São Paulo,SP
+174,18,2026-05-31,16:00,Palmeiras,Chapecoense,Allianz Parque,São Paulo,São Paulo,SP
+175,18,2026-05-31,11:00,Red Bull Bragantino,Internacional,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+176,18,2026-05-31,20:30,Cruzeiro,Fluminense,Mineirão,Belo Horizonte,Minas Gerais,MG
+177,18,2026-05-30,17:30,Grêmio,Corinthians,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+178,18,2026-05-30,16:00,Athletico,Mirassol,Arena da Baixada,Curitiba,Paraná,PR
+179,18,2026-05-30,17:30,Bahia,Botafogo,Arena Fonte Nova,Salvador,Bahia,BA
+180,18,2026-05-31,20:30,Remo,São Paulo,Mangueirão,Belém,Pará,PA
+181,19,2026-07-17,20:00,Fluminense,Red Bull Bragantino,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+182,19,2026-07-16,19:30,Botafogo,Santos,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+183,19,2026-07-22,21:30,São Paulo,Athletico,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+184,19,2026-07-23,19:30,Corinthians,Remo,Neo Química Arena,São Paulo,São Paulo,SP
+185,19,2026-07-17,20:00,Mirassol,Grêmio,José M. C. Maia,Mirassol,São Paulo,SP
+186,19,2026-07-21,19:30,Atlético,Bahia,Arena MRV,Belo Horizonte,Minas Gerais,MG
+187,19,2026-07-22,21:30,Internacional,Cruzeiro,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+188,19,2026-07-22,19:30,Coritiba,Palmeiras,Couto Pereira,Curitiba,Paraná,PR
+189,19,2026-07-16,19:30,Vitória,Vasco da Gama,Barradão,Salvador,Bahia,BA
+190,19,2026-07-22,21:30,Chapecoense,Flamengo,Arena Condá,Chapecó,Santa Catarina,SC
+191,20,2026-07-26,18:30,Flamengo,São Paulo,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+192,20,2026-07-25,20:30,Vasco da Gama,Mirassol,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+193,20,2026-07-25,18:30,Santos,Chapecoense,Vila Belmiro,Santos,São Paulo,SP
+194,20,2026-07-26,19:30,Palmeiras,Atlético,Nubank Parque,São Paulo,São Paulo,SP
+195,20,2026-07-26,18:30,Red Bull Bragantino,Coritiba,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+196,20,2026-07-26,16:00,Cruzeiro,Botafogo,Mineirão,Belo Horizonte,Minas Gerais,MG
+197,20,2026-07-26,18:30,Grêmio,Fluminense,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+198,20,2026-07-25,18:30,Athletico,Internacional,Arena da Baixada,Curitiba,Paraná,PR
+199,20,2026-07-26,16:00,Bahia,Corinthians,Arena Fonte Nova,Salvador,Bahia,BA
+200,20,2026-07-26,19:30,Remo,Vitória,Mangueirão,Belém,Pará,PA
+201,21,2026-07-29,21:30,Fluminense,Bahia,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+202,21,2026-09-16,19:30,Botafogo,Grêmio,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+203,21,2026-10-02,20:00,São Paulo,Santos,Morumbis,São Paulo,São Paulo,SP
+204,21,2026-07-30,19:30,Corinthians,Athletico,Neo Química Arena,São Paulo,São Paulo,SP
+205,21,2026-07-29,19:30,Mirassol,Remo,José M. C. Maia,Mirassol,São Paulo,SP
+206,21,2026-10-03,18:30,Atlético,Red Bull Bragantino,Arena MRV,Belo Horizonte,Minas Gerais,MG
+207,21,2026-07-29,19:30,Internacional,Flamengo,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+208,21,2026-07-30,21:30,Coritiba,Cruzeiro,Couto Pereira,Curitiba,Paraná,PR
+209,21,2026-07-29,21:30,Vitória,Palmeiras,Barradão,Salvador,Bahia,BA
+210,21,2026-11-14,20:30,Chapecoense,Vasco da Gama,Arena Condá,Chapecó,Santa Catarina,SC
+211,22,2026-08-09,19:30,Flamengo,Vitória,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+212,22,2026-08-08,21:00,Botafogo,Fluminense,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+213,22,2026-08-09,18:30,Santos,Athletico,Vila Belmiro,Santos,São Paulo,SP
+214,22,2026-08-09,16:00,Palmeiras,Internacional,Nubank Parque,São Paulo,São Paulo,SP
+215,22,2026-08-09,18:30,Red Bull Bragantino,Corinthians,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+216,22,2026-08-09,11:00,Cruzeiro,Mirassol,Mineirão,Belo Horizonte,Minas Gerais,MG
+217,22,2026-08-08,16:00,Grêmio,São Paulo,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+218,22,2026-08-08,20:30,Coritiba,Chapecoense,Couto Pereira,Curitiba,Paraná,PR
+219,22,2026-08-09,16:00,Bahia,Vasco da Gama,Arena Fonte Nova,Salvador,Bahia,BA
+220,22,2026-08-08,18:30,Remo,Atlético,Mangueirão,Belém,Pará,PA
+221,23,2026-08-15,16:30,Fluminense,Palmeiras,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+222,23,2026-08-16,16:00,Vasco da Gama,Santos,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+223,23,2026-08-15,21:00,São Paulo,Coritiba,Morumbis,São Paulo,São Paulo,SP
+224,23,2026-08-16,19:30,Corinthians,Cruzeiro,Neo Química Arena,São Paulo,São Paulo,SP
+225,23,2026-08-16,18:30,Mirassol,Flamengo,José M. C. Maia,Mirassol,São Paulo,SP
+226,23,2026-08-16,16:00,Atlético,Grêmio,Arena MRV,Belo Horizonte,Minas Gerais,MG
+227,23,2026-08-17,20:00,Internacional,Remo,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+228,23,2026-08-15,18:30,Athletico,Red Bull Bragantino,Arena da Baixada,Curitiba,Paraná,PR
+229,23,2026-08-16,18:30,Vitória,Botafogo,Barradão,Salvador,Bahia,BA
+230,23,2026-08-16,11:00,Chapecoense,Bahia,Arena Condá,Chapecó,Santa Catarina,SC
+231,24,2026-08-22,16:00,Fluminense,Remo,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+232,24,2026-08-24,20:00,Botafogo,Athletico,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+233,24,2026-08-23,18:30,Santos,Mirassol,Vila Belmiro,Santos,São Paulo,SP
+234,24,2026-08-23,16:00,Palmeiras,Vasco da Gama,Nubank Parque,São Paulo,São Paulo,SP
+235,24,2026-08-23,16:00,Red Bull Bragantino,Grêmio,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+236,24,2026-08-22,20:30,Cruzeiro,Flamengo,Mineirão,Belo Horizonte,Minas Gerais,MG
+237,24,2026-08-22,18:30,Internacional,Atlético,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+238,24,2026-08-23,19:30,Coritiba,Corinthians,Couto Pereira,Curitiba,Paraná,PR
+239,24,2026-08-23,16:00,Vitória,Bahia,Barradão,Salvador,Bahia,BA
+240,24,2026-08-23,18:30,Chapecoense,São Paulo,Arena Condá,Chapecó,Santa Catarina,SC
+241,25,2026-08-30,16:00,Flamengo,Botafogo,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+242,25,2026-08-29,21:20,Vasco da Gama,Cruzeiro,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+243,25,2026-08-29,20:00,São Paulo,Red Bull Bragantino,Morumbis,São Paulo,São Paulo,SP
+244,25,2026-08-30,16:00,Corinthians,Santos,Neo Química Arena,São Paulo,São Paulo,SP
+245,25,2026-08-30,18:30,Mirassol,Palmeiras,José M. C. Maia,Mirassol,São Paulo,SP
+246,25,2026-08-29,18:30,Atlético,Vitória,Arena MRV,Belo Horizonte,Minas Gerais,MG
+247,25,2026-08-30,18:30,Grêmio,Chapecoense,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+248,25,2026-08-30,11:00,Athletico,Fluminense,Arena da Baixada,Curitiba,Paraná,PR
+249,25,2026-08-30,19:30,Bahia,Internacional,Arena Fonte Nova,Salvador,Bahia,BA
+250,25,2026-08-31,20:00,Remo,Coritiba,Mangueirão,Belém,Pará,PA
+251,26,2026-09-05,21:00,Fluminense,Vasco da Gama,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+252,26,2026-09-06,18:30,Botafogo,Palmeiras,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+253,26,2026-09-05,18:30,São Paulo,Atlético,Morumbis,São Paulo,São Paulo,SP
+254,26,2026-09-06,19:30,Corinthians,Chapecoense,Neo Química Arena,São Paulo,São Paulo,SP
+255,26,2026-09-05,16:00,Red Bull Bragantino,Bahia,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+256,26,2026-09-06,16:00,Cruzeiro,Athletico,Mineirão,Belo Horizonte,Minas Gerais,MG
+257,26,2026-09-06,16:00,Internacional,Santos,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+258,26,2026-09-06,11:00,Coritiba,Mirassol,Couto Pereira,Curitiba,Paraná,PR
+259,26,2026-09-07,20:00,Vitória,Grêmio,Barradão,Salvador,Bahia,BA
+260,26,2026-09-06,16:00,Remo,Flamengo,Mangueirão,Belém,Pará,PA
+261,27,2026-09-13,17:30,Flamengo,Corinthians,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+262,27,2026-09-12,20:30,Botafogo,Red Bull Bragantino,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+263,27,2026-09-12,21:00,Santos,Cruzeiro,Vila Belmiro,Santos,São Paulo,SP
+264,27,2026-09-12,18:30,Palmeiras,São Paulo,Nubank Parque,São Paulo,São Paulo,SP
+265,27,2026-09-13,16:00,Mirassol,Vitória,José M. C. Maia,Mirassol,São Paulo,SP
+266,27,2026-09-12,16:00,Atlético,Fluminense,Arena MRV,Belo Horizonte,Minas Gerais,MG
+267,27,2026-09-12,16:00,Grêmio,Vasco da Gama,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+268,27,2026-09-11,21:00,Coritiba,Athletico,Couto Pereira,Curitiba,Paraná,PR
+269,27,2026-09-14,20:00,Bahia,Remo,Arena Fonte Nova,Salvador,Bahia,BA
+270,27,2026-09-12,17:00,Chapecoense,Internacional,Arena Condá,Chapecó,Santa Catarina,SC
+271,28,2026-09-20,18:30,Flamengo,Red Bull Bragantino,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+272,28,2026-09-19,20:30,Vasco da Gama,Coritiba,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+273,28,2026-09-19,21:00,São Paulo,Internacional,Morumbis,São Paulo,São Paulo,SP
+274,28,2026-09-20,16:00,Corinthians,Fluminense,Neo Química Arena,São Paulo,São Paulo,SP
+275,28,2026-09-19,17:00,Mirassol,Botafogo,José M. C. Maia,Mirassol,São Paulo,SP
+276,28,2026-09-19,16:00,Atlético,Chapecoense,Arena MRV,Belo Horizonte,Minas Gerais,MG
+277,28,2026-09-20,11:00,Grêmio,Palmeiras,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+278,28,2026-09-20,19:30,Athletico,Bahia,Arena da Baixada,Curitiba,Paraná,PR
+279,28,2026-09-20,16:00,Vitória,Cruzeiro,Barradão,Salvador,Bahia,BA
+280,28,2026-09-19,18:30,Remo,Santos,Mangueirão,Belém,Pará,PA
+281,29,2026-10-08,21:30,Fluminense,Coritiba,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+282,29,2026-10-07,20:30,Botafogo,Vasco da Gama,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+283,29,2026-10-08,19:30,Santos,Flamengo,Vila Belmiro,Santos,São Paulo,SP
+284,29,2026-10-08,21:30,Palmeiras,Bahia,Nubank Parque,São Paulo,São Paulo,SP
+285,29,2026-10-07,19:30,Red Bull Bragantino,Mirassol,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+286,29,2026-10-07,21:30,Cruzeiro,São Paulo,Mineirão,Belo Horizonte,Minas Gerais,MG
+287,29,2026-10-07,19:30,Internacional,Corinthians,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+288,29,2026-10-08,20:00,Athletico,Atlético,Arena da Baixada,Curitiba,Paraná,PR
+289,29,2026-10-07,20:00,Vitória,Chapecoense,Barradão,Salvador,Bahia,BA
+290,29,2026-10-07,19:30,Remo,Grêmio,Mangueirão,Belém,Pará,PA
+291,30,2026-10-11,17:30,Flamengo,Fluminense,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+292,30,2026-10-10,18:00,Vasco da Gama,Remo,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+293,30,2026-10-10,21:00,São Paulo,Vitória,Morumbis,São Paulo,São Paulo,SP
+294,30,2026-10-11,17:30,Palmeiras,Corinthians,Nubank Parque,São Paulo,São Paulo,SP
+295,30,2026-10-12,21:00,Red Bull Bragantino,Cruzeiro,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+296,30,2026-10-11,16:00,Atlético,Santos,Arena MRV,Belo Horizonte,Minas Gerais,MG
+297,30,2026-10-11,17:30,Grêmio,Internacional,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+298,30,2026-10-12,16:00,Coritiba,Botafogo,Couto Pereira,Curitiba,Paraná,PR
+299,30,2026-10-11,19:30,Bahia,Mirassol,Arena Fonte Nova,Salvador,Bahia,BA
+300,30,2026-10-12,19:30,Chapecoense,Athletico,Arena Condá,Chapecó,Santa Catarina,SC
+301,31,2026-10-18,16:00,Fluminense,Santos,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+302,31,2026-10-17,18:00,Botafogo,Chapecoense,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+303,31,2026-10-17,21:00,São Paulo,Vasco da Gama,Morumbis,São Paulo,São Paulo,SP
+304,31,2026-10-19,20:00,Corinthians,Vitória,Neo Química Arena,São Paulo,São Paulo,SP
+305,31,2026-10-16,20:00,Mirassol,Internacional,José M. C. Maia,Mirassol,São Paulo,SP
+306,31,2026-10-17,18:30,Atlético,Coritiba,Arena MRV,Belo Horizonte,Minas Gerais,MG
+307,31,2026-10-18,16:00,Grêmio,Cruzeiro,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+308,31,2026-10-17,19:30,Athletico,Palmeiras,Arena da Baixada,Curitiba,Paraná,PR
+309,31,2026-10-18,18:30,Bahia,Flamengo,Arena Fonte Nova,Salvador,Bahia,BA
+310,31,2026-10-18,19:30,Remo,Red Bull Bragantino,Mangueirão,Belém,Pará,PA
+311,32,2026-10-26,20:00,Flamengo,Atlético,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+312,32,2026-10-24,18:30,Vasco da Gama,Corinthians,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+313,32,2026-10-24,21:00,Santos,Bahia,Vila Belmiro,Santos,São Paulo,SP
+314,32,2026-10-24,18:30,Palmeiras,Red Bull Bragantino,Arena Barueri,Barueri,São Paulo,SP
+315,32,2026-10-24,16:30,Mirassol,São Paulo,José M. C. Maia,Mirassol,São Paulo,SP
+316,32,2026-10-23,20:00,Cruzeiro,Remo,Mineirão,Belo Horizonte,Minas Gerais,MG
+317,32,2026-10-24,16:30,Internacional,Botafogo,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+318,32,2026-10-26,19:30,Coritiba,Grêmio,Couto Pereira,Curitiba,Paraná,PR
+319,32,2026-10-24,16:30,Vitória,Athletico,Barradão,Salvador,Bahia,BA
+320,32,2026-10-24,19:30,Chapecoense,Fluminense,Arena Condá,Chapecó,Santa Catarina,SC
+321,33,2026-10-28,19:30,Fluminense,Internacional,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+322,33,2026-10-29,20:00,Vasco da Gama,Flamengo,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+323,33,2026-10-28,19:30,Santos,Palmeiras,Vila Belmiro,Santos,São Paulo,SP
+324,33,2026-10-30,20:00,Corinthians,Mirassol,Neo Química Arena,São Paulo,São Paulo,SP
+325,33,2026-10-28,19:30,Red Bull Bragantino,Chapecoense,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+326,33,2026-10-29,19:30,Atlético,Cruzeiro,Arena MRV,Belo Horizonte,Minas Gerais,MG
+327,33,2026-10-29,21:30,Grêmio,Athletico,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+328,33,2026-10-31,16:00,Coritiba,Vitória,Couto Pereira,Curitiba,Paraná,PR
+329,33,2026-10-28,21:30,Bahia,São Paulo,Arena Fonte Nova,Salvador,Bahia,BA
+330,33,2026-10-28,21:30,Remo,Botafogo,Mangueirão,Belém,Pará,PA
+331,34,2026-11-04,19:30,Flamengo,Grêmio,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+332,34,2026-11-04,21:30,Botafogo,Atlético,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+333,34,2026-11-04,21:30,São Paulo,Corinthians,Vila Belmiro,Santos,São Paulo,SP
+334,34,2026-11-05,19:30,Palmeiras,Remo,Nubank Parque,São Paulo,São Paulo,SP
+335,34,2026-11-02,20:00,Red Bull Bragantino,Santos,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+336,34,2026-11-05,21:30,Cruzeiro,Bahia,Mineirão,Belo Horizonte,Minas Gerais,MG
+337,34,2026-11-03,21:30,Internacional,Coritiba,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+338,34,2026-11-04,19:30,Athletico,Vasco da Gama,Arena da Baixada,Curitiba,Paraná,PR
+339,34,2026-11-06,20:00,Vitória,Fluminense,Barradão,Salvador,Bahia,BA
+340,34,2026-11-03,19:30,Chapecoense,Mirassol,Arena Condá,Chapecó,Santa Catarina,SC
+341,35,2026-11-18,20:30,Flamengo,Athletico,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+342,35,2026-11-19,19:30,Vasco da Gama,Internacional,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+343,35,2026-11-19,21:30,São Paulo,Fluminense,Morumbis,São Paulo,São Paulo,SP
+344,35,2026-11-18,21:30,Corinthians,Botafogo,Neo Química Arena,São Paulo,São Paulo,SP
+345,35,2026-11-14,18:30,Mirassol,Atlético,José M. C. Maia,Mirassol,São Paulo,SP
+346,35,2026-11-18,20:30,Cruzeiro,Palmeiras,Mineirão,Belo Horizonte,Minas Gerais,MG
+347,35,2026-11-18,21:30,Grêmio,Bahia,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+348,35,2026-11-18,19:30,Coritiba,Santos,Couto Pereira,Curitiba,Paraná,PR
+349,35,2026-11-19,19:30,Vitória,Red Bull Bragantino,Barradão,Salvador,Bahia,BA
+350,35,2026-11-18,20:00,Remo,Chapecoense,Mangueirão,Belém,Pará,PA
+351,36,2026-11-22,18:30,Fluminense,Mirassol,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+352,36,2026-11-23,20:00,Botafogo,São Paulo,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+353,36,2026-11-23,21:00,Santos,Grêmio,Morumbis,São Paulo,São Paulo,SP
+354,36,2026-11-21,16:30,Palmeiras,Flamengo,Nubank Parque,São Paulo,São Paulo,SP
+355,36,2026-11-22,19:30,Red Bull Bragantino,Vasco da Gama,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+356,36,2026-11-25,20:00,Atlético,Corinthians,Arena MRV,Belo Horizonte,Minas Gerais,MG
+357,36,2026-11-23,19:30,Internacional,Vitória,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+358,36,2026-11-22,16:00,Athletico,Remo,Arena da Baixada,Curitiba,Paraná,PR
+359,36,2026-11-21,17:30,Bahia,Coritiba,Arena Fonte Nova,Salvador,Bahia,BA
+360,36,2026-11-21,21:00,Chapecoense,Cruzeiro,Arena Condá,Chapecó,Santa Catarina,SC
+361,37,2026-11-27,20:00,Fluminense,Cruzeiro,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+362,37,2026-11-28,21:00,Botafogo,Bahia,Nilton Santos,Rio de Janeiro,Rio de Janeiro,RJ
+363,37,2026-11-26,20:00,São Paulo,Remo,Morumbis,São Paulo,São Paulo,SP
+364,37,2026-11-29,18:30,Corinthians,Grêmio,Neo Química Arena,São Paulo,São Paulo,SP
+365,37,2026-11-29,18:30,Mirassol,Athletico,José M. C. Maia,Mirassol,São Paulo,SP
+366,37,2026-11-29,19:30,Atlético,Vasco da Gama,Arena MRV,Belo Horizonte,Minas Gerais,MG
+367,37,2026-11-29,18:30,Internacional,Red Bull Bragantino,Beira-Rio,Porto Alegre,Rio Grande do Sul,RS
+368,37,2026-11-29,16:00,Coritiba,Flamengo,Couto Pereira,Curitiba,Paraná,PR
+369,37,2026-11-29,16:00,Vitória,Santos,Barradão,Salvador,Bahia,BA
+370,37,2026-11-24,18:00,Chapecoense,Palmeiras,Arena Condá,Chapecó,Santa Catarina,SC
+371,38,2026-12-02,21:30,Flamengo,Chapecoense,Maracanã,Rio de Janeiro,Rio de Janeiro,RJ
+372,38,2026-12-02,21:30,Vasco da Gama,Vitória,São Januário,Rio de Janeiro,Rio de Janeiro,RJ
+373,38,2026-12-02,21:30,Santos,Botafogo,Vila Belmiro,Santos,São Paulo,SP
+374,38,2026-12-02,21:30,Palmeiras,Coritiba,Nubank Parque,São Paulo,São Paulo,SP
+375,38,2026-12-02,21:30,Red Bull Bragantino,Fluminense,Cícero S. Marques,Bragança Paulista,São Paulo,SP
+376,38,2026-12-02,21:30,Cruzeiro,Internacional,Mineirão,Belo Horizonte,Minas Gerais,MG
+377,38,2026-12-02,21:30,Grêmio,Mirassol,Arena do Grêmio,Porto Alegre,Rio Grande do Sul,RS
+378,38,2026-12-02,21:30,Athletico,São Paulo,Arena da Baixada,Curitiba,Paraná,PR
+379,38,2026-12-02,21:30,Bahia,Atlético,Arena Fonte Nova,Salvador,Bahia,BA
+380,38,2026-12-02,21:30,Remo,Corinthians,Mangueirão,Belém,Pará,PA
