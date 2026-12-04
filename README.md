@@ -14,9 +14,15 @@ LOGICA-PLANEJAMENTO-INTELIGENTE-/
 ├── backend/
 │   ├── __init__.py
 │   └── prolog_engine.py     # Ponte Python <-> SWI-Prolog via subprocess (`swipl -q -s ... -g ... -t halt`)
+├── frontend/
+│   ├── index.html           # Interface web editorial integrada ao motor SWI-Prolog
+│   ├── styles.css           # Estilos da Hero com scroll e blocos interativos
+│   ├── main.js              # Animacao canvas por scroll + ponte fina de API
+│   └── imagens_carro/       # 20 frames da animacao controlada pelo scroll
+├── server.py                # Camada HTTP fina em FastAPI servindo `/api/*` e `frontend/`
 ├── app.py                   # Interface web Streamlit (4 abas + Cenarios Rapidos pelas 5 regioes do Brasil)
-├── requirements.txt         # Dependencias Python (Streamlit)
-└── README.md                # Guia de execucao e testes no terminal `swipl` e Streamlit
+├── requirements.txt         # Dependencias Python (Streamlit, FastAPI e Uvicorn)
+└── README.md                # Guia de execucao e testes no terminal `swipl`, FastAPI e Streamlit
 ```
 
 ## Principais Funcionalidades do Motor Prolog
@@ -61,9 +67,19 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Executando a Interface Web (Streamlit)
+## Executando as Interfaces Web (FastAPI + Front-end Editorial ou Streamlit)
 
 Na raiz do repositorio, com o ambiente virtual ativo:
+
+### Opcao 1: Front-end Web Editorial Integrado (FastAPI + Uvicorn)
+
+```bash
+uvicorn server:app --reload
+```
+
+Acesse `http://127.0.0.1:8000` para abrir o front-end servido por `server.py` (com os endpoints finos `GET /api/status`, `GET /api/catalog`, `POST /api/plan` e `POST /api/itinerary` delegando 100% da inferencia ao SWI-Prolog).
+
+### Opcao 2: Interface Web em Streamlit
 
 ```bash
 streamlit run app.py

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MatchTrip — Planejador de Viagens do Brasileirão Série A 2026</title>
+  <meta
+    name="description"
+    content="Planejador inteligente de viagens futebolísticas para o Campeonato Brasileiro Série A 2026 com motor lógico declarativo em SWI-Prolog e interface web editorial."
+  />
+
+  <!-- Google Fonts: Display Editorial (Fraunces), Sans UI (Plus Jakarta Sans), Mono Técnico (JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#FAF8F5',
+            surface: '#F3F0EA',
+            ink: {
+              DEFAULT: '#16201C',
+              muted: '#4B5953',
+              subtle: '#6C7A74',
+            },
+            pitch: {
+              DEFAULT: '#2E6F40',
+              hover: '#245832',
+              soft: '#EBF3ED',
+            },
+            amberline: {
+              DEFAULT: '#C68B2C',
+              soft: '#F8F0E1',
+            },
+          },
+          fontFamily: {
+            display: ['"Fraunces"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 24px 48px -28px rgba(22, 32, 28, 0.12), 0 1px 2px rgba(22, 32, 28, 0.04)',
+            button: '0 8px 20px -10px rgba(46, 111, 64, 0.45)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="bg-canvas text-ink font-sans antialiased selection:bg-pitch/15 selection:text-ink">
+  <div id="hero-scroll-track" class="hero-scroll-track">
+    <div class="hero-backdrop hero-sticky flex flex-col">
+      <!-- Barra de Navegação Superior Integrada -->
+      <header class="w-full border-b border-ink/[0.08] bg-canvas/80 backdrop-blur-md relative z-30 shrink-0">
+      <div class="mx-auto max-w-[1400px] px-6 md:px-12 h-20 flex items-center justify-between gap-6">
+        <!-- Logo Tipográfica Minimalista -->
+        <a
+          href="#"
+          class="group inline-flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-pitch/40 rounded-sm"
+          aria-label="MatchTrip — Página inicial"
+        >
+          <span class="flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-pitch transition-transform duration-200 group-hover:scale-110" aria-hidden="true"></span>
+            <span class="font-display text-[1.35rem] font-semibold tracking-[-0.025em] leading-none text-ink">
+              MatchTrip
+            </span>
+          </span>
+          <span class="mt-1 pl-4 font-mono text-[10.5px] tracking-[0.04em] text-ink-subtle leading-none">
+            Série A 2026 • SWI-Prolog
+          </span>
+        </a>
+
+        <!-- Links de Navegação + CTA (Desktop) -->
+        <div class="hidden md:flex items-center gap-9">
+          <nav aria-label="Navegação principal" class="flex items-center gap-8">
+            <a href="#motor-prolog" class="nav-link text-[14px] font-medium text-ink-muted hover:text-ink transition-colors duration-200">
+              Motor Prolog
+            </a>
+            <a href="#regioes" class="nav-link text-[14px] font-medium text-ink-muted hover:text-ink transition-colors duration-200">
+              5 Regiões
+            </a>
+            <a href="#roteiro-auditoria" class="nav-link text-[14px] font-medium text-ink-muted hover:text-ink transition-colors duration-200">
+              Roteiro &amp; Auditoria
+            </a>
+          </nav>
+
+          <span class="h-4 w-px bg-ink/10" aria-hidden="true"></span>
+
+          <a
+            href="#planejar-viagem"
+            class="inline-flex items-center justify-center rounded-full border border-ink/15 bg-white/70 px-5 py-2.5 text-[13.5px] font-semibold text-ink hover:border-pitch hover:bg-pitch hover:text-white transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-pitch/40"
+          >
+            Planejar Viagem
+          </a>
+        </div>
+
+        <!-- Botão de Menu Mobile -->
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          class="md:hidden inline-flex items-center justify-center rounded-lg border border-ink/15 p-2 text-ink hover:bg-surface transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-pitch/40"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Abrir menu de navegação"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Menu Mobile Expansível -->
+      <div
+        id="mobile-menu"
+        class="hidden md:hidden absolute inset-x-0 top-full border-y border-ink/[0.08] bg-canvas/95 backdrop-blur-md px-6 py-5 shadow-editorial"
+      >
+        <nav aria-label="Navegação móvel" class="flex flex-col gap-4">
+          <a href="#motor-prolog" class="text-[15px] font-medium text-ink-muted hover:text-ink transition-colors">
+            Motor Prolog
+          </a>
+          <a href="#regioes" class="text-[15px] font-medium text-ink-muted hover:text-ink transition-colors">
+            5 Regiões
+          </a>
+          <a href="#roteiro-auditoria" class="text-[15px] font-medium text-ink-muted hover:text-ink transition-colors">
+            Roteiro &amp; Auditoria
+          </a>
+          <a
+            href="#planejar-viagem"
+            class="mt-1 inline-flex items-center justify-center rounded-full bg-pitch px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-pitch-hover transition-colors"
+          >
+            Planejar Viagem
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main class="relative flex-1 flex items-center overflow-hidden">
+      <!-- Animação de Background Fluida em toda a Hero Section -->
+      <div class="hero-bg-layer" aria-hidden="true">
+        <canvas id="hero-bg-canvas" class="hero-bg-canvas"></canvas>
+        <div class="hero-bg-scrim"></div>
+      </div>
+
+      <section
+        aria-labelledby="hero-heading"
+        class="relative z-10 w-full mx-auto max-w-[1400px] px-6 md:px-12 py-12 md:py-16 lg:py-20"
+      >
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Coluna da Esquerda: Conteúdo Textual do MatchTrip -->
+          <div class="lg:col-span-6 xl:col-span-5 max-w-[560px]">
+            <!-- Eyebrow / Tag Superior Discreta -->
+            <div class="inline-flex items-center gap-2.5 rounded-2xl sm:rounded-full border border-ink/10 bg-white/75 px-3.5 py-1.5 mb-7">
+              <span class="h-1.5 w-1.5 rounded-full bg-amberline shrink-0" aria-hidden="true"></span>
+              <span class="font-mono text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.08em] leading-snug text-ink-muted">
+                BRASILEIRÃO SÉRIE A 2026 • MOTOR DECLARATIVO SWI-PROLOG
+              </span>
+            </div>
+
+            <!-- Headline Editorial -->
+            <h1
+              id="hero-heading"
+              class="font-display text-[2.5rem] sm:text-[3.1rem] xl:text-[3.55rem] font-medium tracking-[-0.03em] leading-[1.06] text-ink"
+            >
+              Planeje sua viagem pelo Brasileirão com
+              <span class="italic text-pitch font-normal">lógica declarativa.</span>
+            </h1>
+
+            <!-- Subheadline -->
+            <p class="mt-6 text-[16px] sm:text-[17px] leading-[1.68] text-ink-muted">
+              O MatchTrip avalia viabilidade logística, orçamento, clássicos, abertura e final com
+              filtro de time favorito (<code class="code-token">obrigatorio</code> ou
+              <code class="code-token">preferencial</code>), gerando roteiros auditados em
+              SWI-Prolog com interface web em Streamlit.
+            </p>
+
+            <!-- CTAs -->
+            <div class="mt-8 flex flex-wrap items-center gap-4">
+              <a
+                href="#montar-roteiro"
+                class="group inline-flex items-center justify-center gap-2.5 rounded-full bg-pitch px-7 py-3.5 text-[14.5px] font-semibold text-white shadow-button hover:bg-pitch-hover hover:-translate-y-[1px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-pitch/50 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+              >
+                <span>Montar Roteiro</span>
+                <svg
+                  class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3.5 8h9" />
+                  <path d="M8.75 4.25L12.5 8l-3.75 3.75" />
+                </svg>
+              </a>
+
+              <a
+                href="#consultas-prolog"
+                class="group inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-transparent px-5 py-3.5 text-[14px] font-medium text-ink hover:border-ink/35 hover:bg-white/60 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-pitch/40"
+              >
+                <span class="font-mono text-[12px] text-pitch">?-</span>
+                <span>Ver Consultas SWI-Prolog</span>
+              </a>
+            </div>
+
+            <!-- 3 Destaques abaixo do CTA com divisores sutis -->
+            <div class="mt-10 pt-7 border-t border-ink/10">
+              <dl class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-0 sm:divide-x sm:divide-ink/10">
+                <div class="sm:pr-4">
+                  <dt class="text-[13px] font-semibold tracking-[-0.01em] text-ink">
+                    Filtro do Time Favorito
+                  </dt>
+                  <dd class="mt-1 text-[12px] leading-[1.45] text-ink-subtle">
+                    Modo obrigatório ou bônus
+                  </dd>
+                </div>
+
+                <div class="sm:px-4">
+                  <dt class="text-[13px] font-semibold tracking-[-0.01em] text-ink">
+                    10 Cidades • 5 Regiões
+                  </dt>
+                  <dd class="mt-1 text-[12px] leading-[1.45] text-ink-subtle">
+                    20 clubes e 18 estádios
+                  </dd>
+                </div>
+
+                <div class="sm:pl-4">
+                  <dt class="text-[13px] font-semibold tracking-[-0.01em] text-ink">
+                    Roteiro Auditado
+                  </dt>
+                  <dd class="mt-1 text-[12px] leading-[1.45] text-ink-subtle">
+                    Sem lacunas, duplicatas ou excesso
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <!-- Coluna da Direita preservada no grid para manter a posição exata dos textos e revelar a animação -->
+          <div class="hidden lg:block lg:col-span-6 xl:col-span-7" aria-hidden="true"></div>
+        </div>
+      </section>
+    </main>
+    </div>
+  </div>
+
+  <!-- ==================================================================
+       ÁREA INTERATIVA CONECTADA AO MOTOR SWI-PROLOG (4 BLOCOS)
+       ================================================================== -->
+  <div id="matchtrip-app" class="relative z-10 bg-canvas border-t border-ink/[0.08]">
+
+    <!-- BLOCO A: Status do Motor & Cenários Rápidos das 5 Regiões -->
+    <section id="regioes" class="mt-anchor mx-auto max-w-[1400px] px-6 md:px-12 pt-16 pb-12">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-ink/[0.08]">
+        <div class="max-w-2xl">
+          <p class="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-pitch">
+            01 • Motor Ativo &amp; Cobertura Nacional
+          </p>
+          <h2 class="mt-2 font-display text-3xl sm:text-[2.25rem] font-medium tracking-[-0.025em] leading-tight text-ink">
+            Cenários rápidos pelas 5 regiões do Brasil
+          </h2>
+          <p class="mt-3 text-[15px] leading-relaxed text-ink-muted">
+            Cada atalho abaixo preenche os parâmetros e dispara uma inferência real em
+            <code class="code-token">prolog/rules_planner.pl</code>, exercitando restrições rígidas,
+            precificação dinâmica de clássicos/finais e montagem de roteiro por turno.
+          </p>
+        </div>
+
+        <!-- Status discreto do SWI-Prolog -->
+        <div class="flex flex-col sm:items-end gap-2 shrink-0">
+          <div
+            id="swipl-status-pill"
+            class="inline-flex items-center gap-2.5 rounded-full border border-ink/10 bg-white px-4 py-2 text-[12.5px] font-mono text-ink-muted shadow-sm"
+          >
+            <span id="swipl-status-dot" class="h-2 w-2 rounded-full bg-amberline"></span>
+            <span id="swipl-status-text">Verificando motor SWI-Prolog...</span>
+          </div>
+          <p id="catalog-summary" class="font-mono text-[11px] text-ink-subtle">
+            Carregando base Série A 2026 via /api/catalog...
+          </p>
+        </div>
+      </div>
+
+      <!-- Grade dos 7 Cenários Rápidos -->
+      <div id="scenarios-grid" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- Populado via main.js -->
+      </div>
+
+      <!-- Calendário da Base Prolog (Expansível) -->
+      <details class="mt-6 rounded-2xl border border-ink/10 bg-white/80 px-5 py-4">
+        <summary class="cursor-pointer select-none flex items-center justify-between gap-4 text-[14px] font-semibold text-ink">
+          <span>Calendário cadastrado na base Prolog — Brasileirão Série A 2026 (33 partidas)</span>
+          <span class="font-mono text-[11px] font-normal text-ink-subtle">exportar_catalogo_json</span>
+        </summary>
+        <div class="mt-4 mt-table-wrap">
+          <table class="mt-table w-full text-left border-collapse text-[13px]">
+            <thead>
+              <tr class="border-b border-ink/10">
+                <th class="py-2.5 pr-4">Rodada</th>
+                <th class="py-2.5 pr-4">Data</th>
+                <th class="py-2.5 pr-4">Horário</th>
+                <th class="py-2.5 pr-4">Região</th>
+                <th class="py-2.5 pr-4">Cidade</th>
+                <th class="py-2.5 pr-4">Partida</th>
+                <th class="py-2.5 pr-4">Estádio</th>
+                <th class="py-2.5 pr-4">Tipo</th>
+                <th class="py-2.5 pr-4">Ingresso Base</th>
+                <th class="py-2.5 pr-4">Acrésc. Evento</th>
+                <th class="py-2.5">Ingresso Final</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-matches-body" class="divide-y divide-ink/[0.06] text-ink-muted">
+              <tr>
+                <td colspan="11" class="py-4 text-center text-ink-subtle">Carregando partidas do SWI-Prolog...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- BLOCO B: Formulário de Planejamento -->
+    <section id="planejar-viagem" class="mt-anchor mx-auto max-w-[1400px] px-6 md:px-12 py-12">
+      <div id="montar-roteiro" class="mt-anchor rounded-3xl border border-ink/10 bg-white p-6 sm:p-9 shadow-editorial">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-ink/[0.08]">
+          <div>
+            <p class="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-pitch">
+              02 • Parâmetros da Consulta
+            </p>
+            <h2 class="mt-1.5 font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-ink">
+              Planejar viagem com o motor SWI-Prolog
+            </h2>
+          </div>
+          <span
+            id="active-scenario-badge"
+            class="hidden inline-flex items-center gap-2 rounded-full bg-pitch-soft border border-pitch/20 px-3.5 py-1.5 font-mono text-[11.5px] text-pitch-hover"
+          ></span>
+        </div>
+
+        <form id="plan-form" class="mt-7 space-y-7">
+          <!-- Restrições rígidas -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div>
+              <label for="input-orcamento" class="block text-[13px] font-semibold text-ink mb-2">
+                Orçamento máximo (R$)
+              </label>
+              <input
+                id="input-orcamento"
+                name="orcamento"
+                type="number"
+                min="800"
+                max="15000"
+                step="100"
+                value="2200"
+                required
+                class="w-full rounded-xl border border-ink/15 bg-canvas px-4 py-2.5 font-mono text-[14.5px] text-ink focus:border-pitch focus:bg-white focus:outline-none focus:ring-2 focus:ring-pitch/20"
+              />
+              <p class="mt-1.5 text-[12px] text-ink-subtle">
+                Restrição rígida: <code class="code-token">Custo =&lt; Orcamento</code>
+              </p>
+            </div>
+
+            <div>
+              <label for="input-data" class="block text-[13px] font-semibold text-ink mb-2">
+                Data de início da viagem
+              </label>
+              <input
+                id="input-data"
+                name="data_inicio"
+                type="date"
+                value="2026-05-15"
+                required
+                class="w-full rounded-xl border border-ink/15 bg-canvas px-4 py-2.5 font-mono text-[14px] text-ink focus:border-pitch focus:bg-white focus:outline-none focus:ring-2 focus:ring-pitch/20"
+              />
+              <p class="mt-1.5 text-[12px] text-ink-subtle">
+                Avalia partidas dentro da janela de dias escolhida
+              </p>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="input-dias" class="text-[13px] font-semibold text-ink">
+                  Duração da viagem
+                </label>
+                <span id="label-dias" class="font-mono text-[13px] font-medium text-pitch">3 dias</span>
+              </div>
+              <div class="rounded-xl border border-ink/15 bg-canvas px-4 py-3">
+                <input
+                  id="input-dias"
+                  name="dias"
+                  type="range"
+                  min="2"
+                  max="4"
+                  step="1"
+                  value="3"
+                  class="mt-range"
+                />
+                <div class="mt-1.5 flex justify-between font-mono text-[11px] text-ink-subtle">
+                  <span>2 dias</span>
+                  <span>3 dias</span>
+                  <span>4 dias</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Time favorito e modo de prioridade -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2 border-t border-ink/[0.06]">
+            <div class="lg:col-span-6">
+              <label for="input-time" class="block text-[13px] font-semibold text-ink mb-2">
+                Time favorito (Campeonato Brasileiro Série A 2026)
+              </label>
+              <select
+                id="input-time"
+                name="time_favorito"
+                class="w-full rounded-xl border border-ink/15 bg-canvas px-4 py-2.5 text-[14px] text-ink focus:border-pitch focus:bg-white focus:outline-none focus:ring-2 focus:ring-pitch/20"
+              >
+                <option value="nenhum">Nenhum (neutro / foco no melhor evento)</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-6">
+              <span class="block text-[13px] font-semibold text-ink mb-2">
+                Prioridade do time favorito
+              </span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-start gap-3 rounded-xl border border-ink/15 bg-canvas px-4 py-2.5 cursor-pointer hover:border-pitch/50 transition-colors">
+                  <input
+                    type="radio"
+                    name="modo_time"
+                    value="obrigatorio"
+                    class="mt-1 accent-pitch"
+                  />
+                  <span>
+                    <span class="block text-[13.5px] font-semibold text-ink">
+                      Obrigatório <span class="font-mono text-[11px] text-pitch">obrigatorio</span>
+                    </span>
+                    <span class="block text-[11.5px] text-ink-subtle">
+                      Filtro rígido: só aceita partidas do clube escolhido
+                    </span>
+                  </span>
+                </label>
+
+                <label class="flex items-start gap-3 rounded-xl border border-ink/15 bg-canvas px-4 py-2.5 cursor-pointer hover:border-pitch/50 transition-colors">
+                  <input
+                    type="radio"
+                    name="modo_time"
+                    value="preferencial"
+                    checked
+                    class="mt-1 accent-pitch"
+                  />
+                  <span>
+                    <span class="block text-[13.5px] font-semibold text-ink">
+                      Preferencial <span class="font-mono text-[11px] text-amberline">preferencial</span>
+                    </span>
+                    <span class="block text-[11.5px] text-ink-subtle">
+                      Concede bônus alto no score sem bloquear outros jogos
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pesos de preferência -->
+          <div class="pt-2 border-t border-ink/[0.06]">
+            <p class="text-[13px] font-semibold text-ink mb-4">
+              Pesos de experiência (1 = baixo interesse, 5 = prioridade máxima)
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div class="rounded-xl border border-ink/10 bg-canvas/80 px-4 py-3.5">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="input-peso-futebol" class="text-[13px] font-medium text-ink">
+                    Futebol &amp; Estádio
+                  </label>
+                  <span id="label-peso-futebol" class="font-mono text-[13px] font-semibold text-pitch">5 / 5</span>
+                </div>
+                <input id="input-peso-futebol" name="peso_futebol" type="range" min="1" max="5" value="5" class="mt-range" />
+              </div>
+
+              <div class="rounded-xl border border-ink/10 bg-canvas/80 px-4 py-3.5">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="input-peso-turismo" class="text-[13px] font-medium text-ink">
+                    Turismo &amp; Cultura
+                  </label>
+                  <span id="label-peso-turismo" class="font-mono text-[13px] font-semibold text-pitch">4 / 5</span>
+                </div>
+                <input id="input-peso-turismo" name="peso_turismo" type="range" min="1" max="5" value="4" class="mt-range" />
+              </div>
+
+              <div class="rounded-xl border border-ink/10 bg-canvas/80 px-4 py-3.5">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="input-peso-gastronomia" class="text-[13px] font-medium text-ink">
+                    Gastronomia Regional
+                  </label>
+                  <span id="label-peso-gastronomia" class="font-mono text-[13px] font-semibold text-pitch">5 / 5</span>
+                </div>
+                <input id="input-peso-gastronomia" name="peso_gastronomia" type="range" min="1" max="5" value="5" class="mt-range" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Botão de envio e feedback -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+            <p id="form-feedback" class="text-[13.5px] text-ink-muted">
+              Pronto para consultar o motor declarativo via <code class="code-token">POST /api/plan</code>.
+            </p>
+            <button
+              id="btn-submit-plan"
+              type="submit"
+              class="inline-flex items-center justify-center gap-2.5 rounded-full bg-pitch px-7 py-3.5 text-[14.5px] font-semibold text-white shadow-button hover:bg-pitch-hover hover:-translate-y-[1px] transition-all duration-200 disabled:opacity-60 disabled:cursor-wait focus:outline-none focus-visible:ring-2 focus-visible:ring-pitch/50"
+            >
+              <span id="btn-submit-label">Planejar viagem com SWI-Prolog</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- BLOCO C: Destinos Recomendados & Roteiro Auditado -->
+    <section id="roteiro-auditoria" class="mt-anchor mx-auto max-w-[1400px] px-6 md:px-12 py-12">
+      <div class="pb-6 border-b border-ink/[0.08]">
+        <p class="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-pitch">
+          03 • Inferência, Ranking &amp; Roteiro Diário
+        </p>
+        <h2 class="mt-1.5 font-display text-3xl sm:text-[2.25rem] font-medium tracking-[-0.025em] text-ink">
+          Destinos recomendados &amp; roteiro auditado
+        </h2>
+      </div>
+
+      <!-- Diagnóstico de busca retornado pelo Prolog -->
+      <div id="search-diagnostics" class="mt-6 space-y-3 hidden"></div>
+
+      <!-- Erro de transporte / SWI-Prolog indisponível -->
+      <div id="engine-error-box" class="mt-6 hidden rounded-2xl border border-red-300 bg-red-50 px-5 py-4 text-[14px] text-red-900"></div>
+
+      <!-- Destaque do Destino #1 -->
+      <div id="top-destination-container" class="mt-7"></div>
+
+      <!-- Tabela comparativa do Ranking -->
+      <div id="ranking-section" class="mt-8 hidden rounded-3xl border border-ink/10 bg-white p-6 sm:p-7 shadow-editorial">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <h3 class="font-display text-xl font-medium text-ink">
+            Ranking comparativo de destinos viáveis
+          </h3>
+          <span class="font-mono text-[11.5px] text-ink-subtle">
+            custo_viagem/4 • calcular_pontuacao/7 • ordenar_avaliacoes/2
+          </span>
+        </div>
+        <div class="mt-table-wrap">
+          <table class="mt-table w-full text-left border-collapse text-[13px]">
+            <thead>
+              <tr class="border-b border-ink/10">
+                <th class="py-2.5 pr-4">Pos.</th>
+                <th class="py-2.5 pr-4">Região</th>
+                <th class="py-2.5 pr-4">Destino</th>
+                <th class="py-2.5 pr-4">Rodada</th>
+                <th class="py-2.5 pr-4">Partida</th>
+                <th class="py-2.5 pr-4">Tipo</th>
+                <th class="py-2.5 pr-4">Data</th>
+                <th class="py-2.5 pr-4">Estádio</th>
+                <th class="py-2.5 pr-4">Acrésc. Evento</th>
+                <th class="py-2.5 pr-4">Custo Total</th>
+                <th class="py-2.5 pr-4">Score</th>
+                <th class="py-2.5 pr-3">Time</th>
+                <th class="py-2.5 pr-3">Jogo</th>
+                <th class="py-2.5 pr-3">Fut.</th>
+                <th class="py-2.5 pr-3">Tur.</th>
+                <th class="py-2.5 pr-3">Gast.</th>
+                <th class="py-2.5">Econ.</th>
+              </tr>
+            </thead>
+            <tbody id="ranking-table-body" class="divide-y divide-ink/[0.06] text-ink-muted"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Roteiro Diário Auditado -->
+      <div id="itinerary-section" class="mt-8 hidden rounded-3xl border border-ink/10 bg-white p-6 sm:p-8 shadow-editorial">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-ink/[0.08]">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-pitch">
+              montar_roteiro/6 • Linha do tempo diária
+            </p>
+            <h3 id="itinerary-heading" class="mt-1 font-display text-2xl font-medium text-ink">
+              Meu Roteiro Auditado
+            </h3>
+          </div>
+
+          <div class="w-full lg:w-auto lg:min-w-[360px]">
+            <label for="itinerary-city-select" class="block font-mono text-[11px] uppercase tracking-[0.05em] text-ink-subtle mb-1.5">
+              Alternar roteiro entre cidades viáveis (POST /api/itinerary)
+            </label>
+            <select
+              id="itinerary-city-select"
+              class="w-full rounded-xl border border-ink/15 bg-canvas px-4 py-2.5 text-[13.5px] font-medium text-ink focus:border-pitch focus:bg-white focus:outline-none focus:ring-2 focus:ring-pitch/20"
+            ></select>
+          </div>
+        </div>
+
+        <!-- 3 Selos de Auditoria Declarativa do Prolog -->
+        <div id="audit-badges" class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+        <!-- Resumo da viagem selecionada -->
+        <div id="itinerary-trip-bar" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 rounded-2xl border border-ink/10 bg-canvas px-5 py-4"></div>
+
+        <!-- Linha do tempo dia a dia -->
+        <div id="itinerary-timeline" class="mt-7 mt-timeline"></div>
+      </div>
+    </section>
+
+    <!-- BLOCO D: Transparência Lógica & Consultas SWI-Prolog -->
+    <section id="motor-prolog" class="mt-anchor mx-auto max-w-[1400px] px-6 md:px-12 pt-12 pb-20">
+      <div class="pb-6 border-b border-ink/[0.08]">
+        <p class="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-pitch">
+          04 • Explicabilidade &amp; Auditoria Simbólica
+        </p>
+        <h2 class="mt-1.5 font-display text-3xl sm:text-[2.25rem] font-medium tracking-[-0.025em] text-ink">
+          Por que essa viagem? Transparência do motor SWI-Prolog
+        </h2>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Justificativas da Escolha (#1) -->
+        <div class="lg:col-span-6 rounded-3xl border border-ink/10 bg-white p-6 sm:p-7 shadow-editorial">
+          <p class="font-mono text-[11px] uppercase tracking-[0.06em] text-pitch">
+            justificar_escolha/5
+          </p>
+          <h3 class="mt-1 font-display text-xl font-medium text-ink">
+            Justificativas do destino escolhido
+          </h3>
+          <div id="justificativas-list" class="mt-4 space-y-3 text-[14px] leading-relaxed text-ink-muted">
+            <p class="text-ink-subtle">Execute uma consulta para inspecionar as justificativas declarativas.</p>
+          </div>
+        </div>
+
+        <!-- Motivos de Rebaixamento (#2+) -->
+        <div class="lg:col-span-6 rounded-3xl border border-ink/10 bg-white p-6 sm:p-7 shadow-editorial">
+          <p class="font-mono text-[11px] uppercase tracking-[0.06em] text-amberline">
+            justificar_rebaixados/2
+          </p>
+          <h3 class="mt-1 font-display text-xl font-medium text-ink">
+            Por que outros destinos viáveis perderam posições
+          </h3>
+          <div id="rebaixados-list" class="mt-4 space-y-3.5 text-[14px] leading-relaxed text-ink-muted">
+            <p class="text-ink-subtle">Os demais destinos viáveis e suas diferenças de pontuação aparecerão aqui.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cidades Descartadas (Restrições Rígidas) -->
+      <div class="mt-6 rounded-3xl border border-ink/10 bg-white p-6 sm:p-7 shadow-editorial">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-subtle">
+              diagnosticar_descartados/6 • Restrições rígidas
+            </p>
+            <h3 class="mt-1 font-display text-xl font-medium text-ink">
+              Cidades descartadas nesta consulta
+            </h3>
+          </div>
+          <span id="descartados-count" class="font-mono text-[12px] text-ink-subtle"></span>
+        </div>
+        <div id="descartados-grid" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Bloco Monoespaçado: Consultas SWI-Prolog Executadas -->
+      <div id="consultas-prolog" class="mt-anchor mt-6 mt-code-panel p-6 sm:p-8 shadow-editorial">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#8CD19E]">
+              Auditoria Técnica • Última Consulta Executada no SWI-Prolog
+            </p>
+            <h3 class="mt-1 font-display text-xl font-medium text-white">
+              Reprodução direta no terminal Ubuntu
+            </h3>
+          </div>
+          <button
+            id="btn-copy-command"
+            type="button"
+            class="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-4 py-2 font-mono text-[12px] text-[#F3F0EA] hover:bg-white/15 transition-colors"
+          >
+            Copiar comando swipl
+          </button>
+        </div>
+
+        <div class="mt-5 space-y-4">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.06em] text-white/50 mb-1.5">
+              command_preview (bash)
+            </p>
+            <pre id="prolog-command-preview" class="mt-code-pre rounded-xl bg-black/30 px-4 py-3.5 text-[#D8F3DF]">Aguardando consulta...</pre>
+          </div>
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.06em] text-white/50 mb-1.5">
+              prolog_goal (SWI-Prolog)
+            </p>
+            <pre id="prolog-goal-preview" class="mt-code-pre rounded-xl bg-black/30 px-4 py-3.5 text-[#F8DFB3]">Aguardando consulta...</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rodapé Editorial -->
+    <footer class="border-t border-ink/[0.08] bg-surface/70">
+      <div class="mx-auto max-w-[1400px] px-6 md:px-12 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-ink-subtle">
+        <p>
+          <strong class="font-display font-semibold text-ink">MatchTrip</strong> —
+          Sistema Baseado em Conhecimento (MC336) • 100% inferência em SWI-Prolog.
+        </p>
+        <p class="font-mono text-[11.5px]">
+          prolog/kb_matchtrip.pl • prolog/rules_planner.pl • server.py
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>

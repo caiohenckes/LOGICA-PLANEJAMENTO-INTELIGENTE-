@@ -28,32 +28,101 @@ st.set_page_config(
 )
 
 
+def render_html(fragment: str) -> None:
+    """Renderiza HTML diretamente via st.html sem passar pelo parser Markdown."""
+    if hasattr(st, "html"):
+        st.html(fragment)
+    else:
+        st.markdown(fragment, unsafe_allow_html=True)
+
+
 CUSTOM_CSS = (
     "<style>"
-    ".block-container { padding-top: 1.6rem; padding-bottom: 3rem; max-width: 1180px; }"
-    ".mt-header { border-bottom: 2px solid #1b5e3a; padding-bottom: 0.9rem; margin-bottom: 1.4rem; }"
-    ".mt-brand { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; color: #1b5e3a; margin: 0; }"
-    ".mt-subtitle { font-size: 0.98rem; color: #475569; margin-top: 0.25rem; }"
+    ".block-container { padding-top: 1.4rem; padding-bottom: 3rem; max-width: 1180px; }"
+    # Hero com tematica limpa de viagem e deslocamento (sem emojis)
+    ".mt-hero { background: linear-gradient(135deg, #f1f8f4 0%, #f8fafc 58%, #eef4f8 100%); "
+    "border: 1px solid #cfe0d6; border-left: 5px solid #1b5e3a; border-radius: 14px; "
+    "padding: 1.35rem 1.55rem; margin-bottom: 1.1rem; }"
+    ".mt-hero-kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; "
+    "text-transform: uppercase; color: #1b5e3a; margin-bottom: 0.3rem; }"
+    ".mt-hero-top { display: flex; flex-wrap: wrap; align-items: flex-end; "
+    "justify-content: space-between; gap: 1rem; }"
+    ".mt-brand { font-size: 2.05rem; font-weight: 800; letter-spacing: -0.025em; "
+    "color: #0f172a; margin: 0; line-height: 1.1; }"
+    ".mt-subtitle { font-size: 0.96rem; color: #475569; margin-top: 0.35rem; max-width: 680px; }"
+    ".mt-route-strip { display: flex; align-items: center; gap: 0.55rem; "
+    "background-color: #ffffff; border: 1px solid #d8e5de; border-radius: 999px; "
+    "padding: 0.42rem 0.95rem; font-size: 0.8rem; font-weight: 600; color: #1e293b; }"
+    ".mt-route-stop { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }"
+    ".mt-route-dot { width: 8px; height: 8px; border-radius: 50%; background-color: #94a3b8; "
+    "display: inline-block; }"
+    ".mt-route-dot-active { background-color: #1b5e3a; }"
+    ".mt-route-dash { width: 26px; border-top: 2px dashed #94a3b8; display: inline-block; }"
+    ".mt-hero-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.95rem; }"
+    ".mt-hero-pill { font-size: 0.76rem; font-weight: 600; color: #334155; "
+    "background-color: rgba(255, 255, 255, 0.85); border: 1px solid #d5e2db; "
+    "border-radius: 999px; padding: 0.2rem 0.65rem; }"
+    # Cards gerais e destaque
     ".mt-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 1rem 1.2rem; "
-    "margin-bottom: 0.85rem; background-color: #ffffff; }"
-    ".mt-card-highlight { border: 2px solid #1b5e3a; border-radius: 10px; padding: 1.15rem 1.3rem; "
+    "margin-bottom: 0.85rem; background-color: #ffffff; "
+    "transition: border-color 0.2s ease, box-shadow 0.2s ease; }"
+    ".mt-card:hover { border-color: #94a3b8; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05); }"
+    ".mt-card-highlight { border: 2px solid #1b5e3a; border-radius: 12px; padding: 1.15rem 1.35rem; "
     "margin-bottom: 1rem; background-color: #f4faf6; }"
-    ".mt-card-title { font-size: 1.12rem; font-weight: 700; color: #0f172a; margin-bottom: 0.35rem; }"
-    ".mt-meta { font-size: 0.92rem; color: #334155; margin-bottom: 0.25rem; }"
-    ".mt-badges { margin-top: 0.45rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }"
+    ".mt-card-title { font-size: 1.08rem; font-weight: 700; color: #0f172a; margin-bottom: 0.3rem; }"
+    ".mt-meta { font-size: 0.9rem; color: #334155; margin-bottom: 0.25rem; line-height: 1.45; }"
+    ".mt-badges { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.38rem; }"
     ".mt-badge { display: inline-block; padding: 0.18rem 0.58rem; border-radius: 999px; "
-    "font-size: 0.78rem; font-weight: 600; background-color: #e2e8f0; color: #1e293b; }"
+    "font-size: 0.77rem; font-weight: 600; background-color: #e2e8f0; color: #1e293b; }"
     ".mt-badge-match { background-color: #1b5e3a; color: #ffffff; }"
     ".mt-badge-region { background-color: #dbeafe; color: #1e40af; }"
     ".mt-badge-low { background-color: #dcfce7; color: #166534; }"
     ".mt-badge-med { background-color: #fef9c3; color: #854d0e; }"
     ".mt-badge-high { background-color: #fee2e2; color: #991b1b; }"
-    ".mt-day-header { font-size: 1.05rem; font-weight: 700; color: #1b5e3a; "
-    "border-left: 4px solid #1b5e3a; padding-left: 0.65rem; margin-top: 1.1rem; margin-bottom: 0.6rem; }"
+    # Resumo da viagem no topo do roteiro
+    ".mt-trip-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); "
+    "gap: 0.75rem; background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; "
+    "padding: 0.95rem 1.15rem; margin: 0.75rem 0 1.25rem 0; }"
+    ".mt-trip-bar-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; "
+    "letter-spacing: 0.06em; color: #64748b; margin-bottom: 0.2rem; }"
+    ".mt-trip-bar-value { font-size: 0.94rem; font-weight: 700; color: #0f172a; }"
+    ".mt-trip-bar-sub { font-size: 0.8rem; color: #475569; margin-top: 0.12rem; }"
+    # Linha do tempo sequencial limpa (marcadores numerados + conector vertical discreto)
+    ".mt-timeline { position: relative; margin: 0.5rem 0 1.25rem 0; }"
+    ".mt-tl-day { display: flex; align-items: stretch; gap: 1.05rem; }"
+    ".mt-tl-rail { display: flex; flex-direction: column; align-items: center; "
+    "width: 38px; flex-shrink: 0; }"
+    ".mt-tl-marker { width: 34px; height: 34px; border-radius: 50%; "
+    "display: flex; align-items: center; justify-content: center; "
+    "font-size: 0.9rem; font-weight: 700; background-color: #ffffff; "
+    "color: #1b5e3a; border: 2px solid #1b5e3a; flex-shrink: 0; "
+    "transition: background-color 0.2s ease, color 0.2s ease; }"
+    ".mt-tl-marker-match { background-color: #1b5e3a; color: #ffffff; "
+    "box-shadow: 0 0 0 4px rgba(27, 94, 58, 0.14); }"
+    ".mt-tl-line { width: 2px; flex-grow: 1; background-color: #cbd5e1; "
+    "margin: 0.35rem 0; min-height: 24px; }"
+    ".mt-tl-day-last .mt-tl-line { display: none; }"
+    ".mt-tl-body { flex: 1; padding-bottom: 1.4rem; min-width: 0; }"
+    ".mt-tl-day-last .mt-tl-body { padding-bottom: 0.25rem; }"
+    ".mt-tl-day-head { display: flex; flex-wrap: wrap; align-items: center; "
+    "gap: 0.55rem; margin-bottom: 0.65rem; padding-top: 0.2rem; }"
+    ".mt-tl-day-title { font-size: 1.05rem; font-weight: 700; color: #0f172a; }"
+    ".mt-tl-day-role { font-size: 0.84rem; font-weight: 600; color: #475569; }"
+    ".mt-tl-cards { display: flex; flex-direction: column; gap: 0.65rem; }"
+    ".mt-tl-card { border: 1px solid #cbd5e1; border-radius: 10px; "
+    "padding: 0.9rem 1.1rem; background-color: #ffffff; "
+    "transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }"
+    ".mt-tl-card:hover { border-color: #1b5e3a; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); "
+    "transform: translateY(-1px); }"
+    ".mt-tl-card-match { border: 2px solid #1b5e3a; background-color: #f4faf6; }"
+    ".mt-tl-card-match:hover { box-shadow: 0 5px 14px rgba(27, 94, 58, 0.12); }"
+    ".mt-tl-turno { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; "
+    "text-transform: uppercase; color: #1b5e3a; margin-bottom: 0.22rem; }"
+    ".mt-tl-name { font-size: 1.02rem; font-weight: 700; color: #0f172a; line-height: 1.35; }"
     "</style>"
 )
 
-st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+render_html(CUSTOM_CSS)
 
 
 REGIONAL_SCENARIOS: list[dict[str, Any]] = [
@@ -257,63 +326,83 @@ def apply_and_run_scenario(
     execute_planning(engine, req)
 
 
-def render_swipl_banner(engine: MatchTripPrologEngine) -> bool:
-    available, status_text = engine.get_swipl_status()
-    if available:
-        st.caption(f"Motor logico ativo: {status_text} | Base: Brasileirao Serie A 2026")
-        return True
-
-    st.error(
-        "SWI-Prolog (`swipl`) nao foi detectado neste ambiente. "
-        "As decisoes do MatchTrip dependem exclusivamente do motor Prolog."
+def build_hero_html() -> str:
+    """Cabecalho limpo com tematica de viagem/deslocamento e zero emojis."""
+    return (
+        '<div class="mt-hero">'
+        '<div class="mt-hero-kicker">Roteiro de Viagem Futebolistica &middot; '
+        "Brasileirao Serie A 2026</div>"
+        '<div class="mt-hero-top">'
+        "<div>"
+        '<div class="mt-brand">MatchTrip</div>'
+        '<div class="mt-subtitle">Planejador inteligente de deslocamento, '
+        "jogos e roteiros diarios nas 5 regioes do Brasil, com inferencia "
+        "simbolica integral em SWI-Prolog.</div>"
+        "</div>"
+        '<div class="mt-route-strip">'
+        '<span class="mt-route-stop"><span class="mt-route-dot"></span>Origem</span>'
+        '<span class="mt-route-dash"></span>'
+        '<span class="mt-route-stop"><span class="mt-route-dot mt-route-dot-active"></span>'
+        "Cidade &amp; Estadio</span>"
+        '<span class="mt-route-dash"></span>'
+        '<span class="mt-route-stop"><span class="mt-route-dot mt-route-dot-active"></span>'
+        "Roteiro Diario</span>"
+        "</div>"
+        "</div>"
+        '<div class="mt-hero-pills">'
+        '<span class="mt-hero-pill">5 Regioes do Brasil</span>'
+        '<span class="mt-hero-pill">20 Clubes Serie A 2026</span>'
+        '<span class="mt-hero-pill">Prioridade Obrigatoria / Preferencial</span>'
+        '<span class="mt-hero-pill">Precificacao Dinamica de Eventos</span>'
+        '<span class="mt-hero-pill">100% Decisao em SWI-Prolog</span>'
+        "</div>"
+        "</div>"
     )
-    st.code("sudo apt update && sudo apt install -y swi-prolog", language="bash")
-    return False
 
 
-def render_sidebar_scenarios(engine: MatchTripPrologEngine) -> None:
-    with st.sidebar:
-        st.header("Cenarios Rapidos por Regiao")
-        st.caption(
-            "Clique em qualquer atalho abaixo para executar uma consulta real "
-            "no motor SWI-Prolog cobrindo as 5 regioes do Brasil e restricoes."
-        )
-        for sc in REGIONAL_SCENARIOS:
-            if st.button(
-                sc["label"],
-                key=f"sb_sc_{sc['id']}",
-                help=sc["descricao"],
-                use_container_width=True,
-            ):
-                apply_and_run_scenario(engine, sc)
-                st.rerun()
+def build_itinerary_summary_html(
+    chosen_option: dict[str, Any], dias: int
+) -> str:
+    match = chosen_option["partida"]
+    turno_lbl = SHIFT_LABELS.get(
+        match.get("turno_jogo", ""), match.get("turno_jogo", "")
+    )
+    return (
+        '<div class="mt-trip-bar">'
+        "<div>"
+        '<div class="mt-trip-bar-label">Destino da Viagem</div>'
+        f'<div class="mt-trip-bar-value">{html.escape(chosen_option["cidade_nome"])} '
+        f'({html.escape(chosen_option["uf"])})</div>'
+        f'<div class="mt-trip-bar-sub">Regiao {html.escape(chosen_option.get("regiao_nome", ""))} '
+        f"&middot; {dias} dias</div>"
+        "</div>"
+        "<div>"
+        '<div class="mt-trip-bar-label">Partida Principal</div>'
+        f'<div class="mt-trip-bar-value">{html.escape(match["mandante"])} x '
+        f'{html.escape(match["visitante"])}</div>'
+        f'<div class="mt-trip-bar-sub">Rodada {match["rodada"]} &middot; '
+        f'{html.escape(match["tipo_jogo_rotulo"])}</div>'
+        "</div>"
+        "<div>"
+        '<div class="mt-trip-bar-label">Estadio &amp; Turno</div>'
+        f'<div class="mt-trip-bar-value">{html.escape(match["estadio"])}</div>'
+        f'<div class="mt-trip-bar-sub">Dia {chosen_option["dia_jogo"]} de {dias} &middot; '
+        f'{html.escape(match["data"])} as {html.escape(match["horario"])} '
+        f"({html.escape(turno_lbl)})</div>"
+        "</div>"
+        "<div>"
+        '<div class="mt-trip-bar-label">Custo Estimado</div>'
+        f'<div class="mt-trip-bar-value">{format_brl(chosen_option["custo_estimado"])}</div>'
+        f'<div class="mt-trip-bar-sub">Ingresso final: '
+        f'{format_brl(match["custo_ingresso"])}</div>'
+        "</div>"
+        "</div>"
+    )
 
-        st.divider()
-        st.caption(
-            "Regras ativas em `prolog/rules_planner.pl`: "
-            "filtro obrigatorio/preferencial de time, precificacao dinamica "
-            "(abertura/classico/final), roteiro sem repeticao por turno e "
-            "auditoria de esforco pre-jogo."
-        )
 
-
-def render_search_diagnostics(data: dict[str, Any], has_ranking: bool) -> None:
-    diags = data.get("diagnostico_busca", [])
-    if not diags:
-        return
-    if has_ranking:
-        for item in diags:
-            st.info(item["texto"])
-    else:
-        for item in diags:
-            st.error(
-                f"**{item['codigo'].replace('_', ' ').title()}:** {item['texto']}"
-            )
-
-
-def build_itinerary_card_html(ativ: dict[str, Any]) -> str:
+def build_timeline_activity_html(ativ: dict[str, Any]) -> str:
     is_match = ativ["tipo"] == "jogo"
-    card_cls = "mt-card-highlight" if is_match else "mt-card"
+    card_cls = "mt-tl-card mt-tl-card-match" if is_match else "mt-tl-card"
     cat_label = CATEGORY_LABELS.get(ativ["categoria"], ativ["categoria"])
     esf_label, esf_cls = EFFORT_LABELS.get(
         ativ["esforco"], (ativ["esforco"], "mt-badge")
@@ -333,24 +422,69 @@ def build_itinerary_card_html(ativ: dict[str, Any]) -> str:
         f'<span class="mt-badge">Regiao: {html.escape(regiao_fmt)}</span>'
     )
 
-    turno_safe = html.escape(str(ativ["turno"]))
-    nome_safe = html.escape(str(ativ["nome"]))
-    badges_html = "".join(badges)
-
     return (
         f'<div class="{card_cls}">'
-        f'<div class="mt-meta"><strong>{turno_safe}</strong></div>'
-        f'<div class="mt-card-title">{nome_safe}</div>'
-        f'<div class="mt-badges">{badges_html}</div>'
-        f"</div>"
+        f'<div class="mt-tl-turno">{html.escape(str(ativ["turno"]))}</div>'
+        f'<div class="mt-tl-name">{html.escape(str(ativ["nome"]))}</div>'
+        f'<div class="mt-badges">{"".join(badges)}</div>'
+        "</div>"
     )
+
+
+def build_itinerary_timeline_html(
+    roteiro: list[dict[str, Any]], dia_jogo: int
+) -> str:
+    """Monta a linha do tempo vertical numerada (1..N) com conector continuo."""
+    total_days = len(roteiro)
+    day_blocks: list[str] = []
+
+    for idx, dia_info in enumerate(roteiro):
+        dia_num = int(dia_info["dia"])
+        is_match_day = dia_num == dia_jogo
+        is_last = idx == total_days - 1
+
+        row_cls = "mt-tl-day mt-tl-day-last" if is_last else "mt-tl-day"
+        marker_cls = (
+            "mt-tl-marker mt-tl-marker-match" if is_match_day else "mt-tl-marker"
+        )
+        match_day_pill = (
+            '<span class="mt-badge mt-badge-match">Dia da Partida</span>'
+            if is_match_day
+            else ""
+        )
+
+        cards_html = "".join(
+            build_timeline_activity_html(ativ)
+            for ativ in dia_info.get("atividades", [])
+        )
+
+        day_blocks.append(
+            f'<div class="{row_cls}">'
+            '<div class="mt-tl-rail">'
+            f'<div class="{marker_cls}">{dia_num}</div>'
+            '<div class="mt-tl-line"></div>'
+            "</div>"
+            '<div class="mt-tl-body">'
+            '<div class="mt-tl-day-head">'
+            f'<span class="mt-tl-day-title">Dia {dia_num}</span>'
+            f'<span class="mt-tl-day-role">&mdash; {html.escape(str(dia_info["papel"]))}</span>'
+            f"{match_day_pill}"
+            "</div>"
+            f'<div class="mt-tl-cards">{cards_html}</div>'
+            "</div>"
+            "</div>"
+        )
+
+    return f'<div class="mt-timeline">{"".join(day_blocks)}</div>'
 
 
 def build_highlight_destination_html(
     top: dict[str, Any], folga: int
 ) -> str:
     match = top["partida"]
-    turno_lbl = SHIFT_LABELS.get(match.get("turno_jogo", ""), match.get("turno_jogo", ""))
+    turno_lbl = SHIFT_LABELS.get(
+        match.get("turno_jogo", ""), match.get("turno_jogo", "")
+    )
     acresc_total = int(match.get("acrescimo_total", 0))
     acresc_txt = (
         f" | acrescimo dinamico: {format_brl(acresc_total)}"
@@ -402,6 +536,60 @@ def build_discarded_card_html(desc: dict[str, Any]) -> str:
     )
 
 
+def render_swipl_banner(engine: MatchTripPrologEngine) -> bool:
+    available, status_text = engine.get_swipl_status()
+    if available:
+        st.caption(f"Motor logico ativo: {status_text} | Base: Brasileirao Serie A 2026")
+        return True
+
+    st.error(
+        "SWI-Prolog (`swipl`) nao foi detectado neste ambiente. "
+        "As decisoes do MatchTrip dependem exclusivamente do motor Prolog."
+    )
+    st.code("sudo apt update && sudo apt install -y swi-prolog", language="bash")
+    return False
+
+
+def render_sidebar_scenarios(engine: MatchTripPrologEngine) -> None:
+    with st.sidebar:
+        st.header("Cenarios Rapidos por Regiao")
+        st.caption(
+            "Clique em qualquer atalho abaixo para executar uma consulta real "
+            "no motor SWI-Prolog cobrindo as 5 regioes do Brasil e restricoes."
+        )
+        for sc in REGIONAL_SCENARIOS:
+            if st.button(
+                sc["label"],
+                key=f"sb_sc_{sc['id']}",
+                help=sc["descricao"],
+                width="stretch",
+            ):
+                apply_and_run_scenario(engine, sc)
+                st.rerun()
+
+        st.divider()
+        st.caption(
+            "Regras ativas em `prolog/rules_planner.pl`: "
+            "filtro obrigatorio/preferencial de time, precificacao dinamica "
+            "(abertura/classico/final), roteiro sem repeticao por turno e "
+            "auditoria de esforco pre-jogo."
+        )
+
+
+def render_search_diagnostics(data: dict[str, Any], has_ranking: bool) -> None:
+    diags = data.get("diagnostico_busca", [])
+    if not diags:
+        return
+    if has_ranking:
+        for item in diags:
+            st.info(item["texto"])
+    else:
+        for item in diags:
+            st.error(
+                f"**{item['codigo'].replace('_', ' ').title()}:** {item['texto']}"
+            )
+
+
 def render_tab_planejar(
     engine: MatchTripPrologEngine,
     catalog: dict[str, Any],
@@ -421,7 +609,7 @@ def render_tab_planejar(
                 sc["label"],
                 key=f"top_sc_{sc['id']}",
                 help=sc["descricao"],
-                use_container_width=True,
+                width="stretch",
             ):
                 apply_and_run_scenario(engine, sc)
                 st.rerun()
@@ -431,7 +619,7 @@ def render_tab_planejar(
                 sc["label"],
                 key=f"top_sc_{sc['id']}",
                 help=sc["descricao"],
-                use_container_width=True,
+                width="stretch",
             ):
                 apply_and_run_scenario(engine, sc)
                 st.rerun()
@@ -533,7 +721,7 @@ def render_tab_planejar(
         submitted = st.form_submit_button(
             "Planejar viagem com motor SWI-Prolog",
             type="primary",
-            use_container_width=True,
+            width="stretch",
         )
 
     if submitted:
@@ -602,7 +790,7 @@ def render_tab_planejar(
                     partidas, key=lambda item: (item["data_iso"], item["horario"])
                 )
             ]
-            st.dataframe(rows, use_container_width=True, hide_index=True)
+            st.dataframe(rows, width="stretch", hide_index=True)
         else:
             st.info("Nenhuma partida carregada da base de conhecimento.")
 
@@ -641,10 +829,7 @@ def render_tab_destinos() -> None:
     folga = req.orcamento - top["custo_estimado"]
 
     st.subheader("Destino recomendado em 1o lugar")
-    st.markdown(
-        build_highlight_destination_html(top, folga),
-        unsafe_allow_html=True,
-    )
+    render_html(build_highlight_destination_html(top, folga))
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Pontuacao total", f"{top['score']} pts")
@@ -678,7 +863,7 @@ def render_tab_destinos() -> None:
                 "Economia": d["economia"],
             }
         )
-    st.dataframe(table_rows, use_container_width=True, hide_index=True)
+    st.dataframe(table_rows, width="stretch", hide_index=True)
 
     st.caption(
         "Viabilidade, precificacao dinamica (`custo_viagem/4`) e score "
@@ -757,12 +942,12 @@ def render_tab_roteiro(engine: MatchTripPrologEngine) -> None:
         dias_ok = sub_resp.data.get("roteiro_dias_completos_ok", True)
         sem_dup_ok = sub_resp.data.get("roteiro_sem_duplicacoes_ok", True)
 
-    match = chosen_option["partida"]
-    turno_lbl = SHIFT_LABELS.get(match.get("turno_jogo", ""), match.get("turno_jogo", ""))
     st.subheader(
-        f"Roteiro de {req.dias} dias em {chosen_option['cidade_nome']} "
-        f"({chosen_option['uf']}) — Jogo no Dia {chosen_option['dia_jogo']} ({turno_lbl})"
+        f"Linha do Tempo da Viagem — {chosen_option['cidade_nome']} "
+        f"({chosen_option['uf']})"
     )
+
+    render_html(build_itinerary_summary_html(chosen_option, req.dias))
 
     if esforco_ok and dias_ok and sem_dup_ok:
         st.success(
@@ -776,17 +961,9 @@ def render_tab_roteiro(engine: MatchTripPrologEngine) -> None:
             "Atencao: uma das auditorias declarativas do roteiro sinalizou alerta."
         )
 
-    for dia_info in roteiro:
-        day_header_html = (
-            f'<div class="mt-day-header">Dia {dia_info["dia"]} &mdash; '
-            f'{html.escape(str(dia_info["papel"]))}</div>'
-        )
-        st.markdown(day_header_html, unsafe_allow_html=True)
-        for ativ in dia_info.get("atividades", []):
-            st.markdown(
-                build_itinerary_card_html(ativ),
-                unsafe_allow_html=True,
-            )
+    render_html(
+        build_itinerary_timeline_html(roteiro, int(chosen_option["dia_jogo"]))
+    )
 
 
 def render_tab_explicacao() -> None:
@@ -850,10 +1027,7 @@ def render_tab_explicacao() -> None:
     st.subheader("3. Por que outras cidades foram descartadas (restricoes rigidas)")
     if descartados:
         for desc in descartados:
-            st.markdown(
-                build_discarded_card_html(desc),
-                unsafe_allow_html=True,
-            )
+            render_html(build_discarded_card_html(desc))
     else:
         st.success(
             "Nenhuma cidade foi descartada: todas atenderam orcamento, "
@@ -871,16 +1045,7 @@ def main() -> None:
     init_state()
     engine = MatchTripPrologEngine()
 
-    header_html = (
-        '<div class="mt-header">'
-        '<div class="mt-brand">MatchTrip</div>'
-        '<div class="mt-subtitle">'
-        "Planejador Inteligente de Viagens Futebolisticas &mdash; "
-        "Brasileirao Serie A 2026 | Motor Logico SWI-Prolog + Streamlit"
-        "</div>"
-        "</div>"
-    )
-    st.markdown(header_html, unsafe_allow_html=True)
+    render_html(build_hero_html())
 
     swipl_ok = render_swipl_banner(engine)
     catalog, _ = engine.load_catalog()

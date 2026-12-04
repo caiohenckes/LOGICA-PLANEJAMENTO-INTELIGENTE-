@@ -655,7 +655,8 @@ justificativa_pilar(PtsFut, PtsTur, PtsGas,
 
 justificativa_lideranca(_, [], [motivo(unica_viavel, Texto)]) :-
 	!,
-	Texto = 'Foi o unico destino que satisfez todas as restricoes rigidas ativas nesta consulta.'.
+	atomic_list_concat(['Foi o unico destino que satisfez todas as ',
+		'restricoes rigidas ativas nesta consulta.'], Texto).
 justificativa_lideranca(Score1, [Segundo|_],
 	[motivo(vantagem_ranking, Texto)]) :-
 	Segundo = avaliacao(Score2, Cid2, _, _, _, _),
