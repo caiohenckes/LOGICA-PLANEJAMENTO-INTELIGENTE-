@@ -444,7 +444,7 @@ partida(p152, rio_de_janeiro, nilton_santos, botafogo, corinthians,
 	data(2026, 5, 17), horario(16, 0), 16, regular, 130).
 partida(p153, sao_paulo, neo_quimica_arena, santos, coritiba,
 	data(2026, 5, 17), horario(11, 0), 16, regular, 150).
-partida(p154, sao_paulo, arena_barueri, palmeiras, cruzeiro,
+partida(p154, barueri, arena_barueri, palmeiras, cruzeiro,
 	data(2026, 5, 16), horario(21, 0), 16, regular, 130).
 partida(p155, braganca_paulista, cicero_s_marques, rb_bragantino, vitoria,
 	data(2026, 5, 17), horario(18, 30), 16, regular, 105).
