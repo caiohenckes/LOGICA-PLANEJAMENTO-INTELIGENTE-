@@ -231,10 +231,10 @@
 
                 <div class="sm:px-4">
                   <dt class="text-[13px] font-semibold tracking-[-0.01em] text-ink">
-                    10 Cidades • 5 Regiões
+                    14 Cidades • 5 Regiões
                   </dt>
                   <dd class="mt-1 text-[12px] leading-[1.45] text-ink-subtle">
-                    20 clubes e 18 estádios
+                    20 clubes, 25 estádios e 380 jogos
                   </dd>
                 </div>
 
@@ -295,15 +295,17 @@
         </div>
       </div>
 
-      <!-- Grade dos 7 Cenários Rápidos -->
+      <!-- Grade dos Cenários Rápidos derivados dinamicamente da base Prolog -->
       <div id="scenarios-grid" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <!-- Populado via main.js -->
+        <p class="col-span-full font-mono text-[12.5px] text-ink-subtle">
+          Carregando cenários reais diretamente da base SWI-Prolog (exportar_catalogo_json)...
+        </p>
       </div>
 
       <!-- Calendário da Base Prolog (Expansível) -->
       <details class="mt-6 rounded-2xl border border-ink/10 bg-white/80 px-5 py-4">
         <summary class="cursor-pointer select-none flex items-center justify-between gap-4 text-[14px] font-semibold text-ink">
-          <span>Calendário cadastrado na base Prolog — Brasileirão Série A 2026 (380 partidas)</span>
+          <span id="catalog-calendar-title">Calendário cadastrado na base Prolog — Brasileirão Série A 2026</span>
           <span class="font-mono text-[11px] font-normal text-ink-subtle">exportar_catalogo_json</span>
         </summary>
         <div class="mt-4 mt-table-wrap">
@@ -313,6 +315,7 @@
                 <th class="py-2.5 pr-4">Rodada</th>
                 <th class="py-2.5 pr-4">Data</th>
                 <th class="py-2.5 pr-4">Horário</th>
+                <th class="py-2.5 pr-4">Turno</th>
                 <th class="py-2.5 pr-4">Região</th>
                 <th class="py-2.5 pr-4">Cidade</th>
                 <th class="py-2.5 pr-4">Partida</th>
@@ -325,7 +328,7 @@
             </thead>
             <tbody id="catalog-matches-body" class="divide-y divide-ink/[0.06] text-ink-muted">
               <tr>
-                <td colspan="11" class="py-4 text-center text-ink-subtle">Carregando partidas do SWI-Prolog...</td>
+                <td colspan="12" class="py-4 text-center text-ink-subtle">Carregando partidas do SWI-Prolog...</td>
               </tr>
             </tbody>
           </table>
@@ -612,8 +615,8 @@
           </div>
         </div>
 
-        <!-- 3 Selos de Auditoria Declarativa do Prolog -->
-        <div id="audit-badges" class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        <!-- 4 Selos de Auditoria Declarativa do Prolog -->
+        <div id="audit-badges" class="mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
         <!-- Resumo da viagem selecionada -->
         <div id="itinerary-trip-bar" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 rounded-2xl border border-ink/10 bg-canvas px-5 py-4"></div>

@@ -1,3 +1,4 @@
+const API_BASE = window.location.port === "3000" ? "http://127.0.0.1:8000" : "";
 // MatchTrip — Navegação mobile acessível + Animação de background controlada por scroll
 (() => {
   /* ------------------------------------------------------------------
@@ -258,121 +259,6 @@
 // Nenhuma lógica de negócio é executada aqui: apenas I/O e renderização.
 // ======================================================================
 (() => {
-  const SCENARIOS = [
-    {
-      id: 'norte_abertura',
-      tag: 'Norte',
-      title: 'Remo obrigatório em Belém',
-      subtitle: 'Rodada 1 (Abertura) no Mangueirão • R$ 2.100 • 3 dias',
-      params: {
-        orcamento: 2100,
-        data_inicio: '2026-01-27',
-        dias: 3,
-        time_favorito: 'remo',
-        modo_time: 'obrigatorio',
-        peso_futebol: 5,
-        peso_turismo: 4,
-        peso_gastronomia: 4,
-      },
-    },
-    {
-      id: 'nordeste_bavi',
-      tag: 'Nordeste',
-      title: 'Ba-Vi em Salvador',
-      subtitle: 'Clássico na Fonte Nova (descarta RJ/SP) • R$ 2.200 • 3 dias',
-      params: {
-        orcamento: 2200,
-        data_inicio: '2026-05-15',
-        dias: 3,
-        time_favorito: 'bahia',
-        modo_time: 'preferencial',
-        peso_futebol: 5,
-        peso_turismo: 4,
-        peso_gastronomia: 5,
-      },
-    },
-    {
-      id: 'centro_oeste_bsb',
-      tag: 'Centro-Oeste',
-      title: 'Botafogo obrigatório em Brasília',
-      subtitle: 'Clássico no Mané Garrincha • R$ 2.400 • 3 dias',
-      params: {
-        orcamento: 2400,
-        data_inicio: '2026-05-15',
-        dias: 3,
-        time_favorito: 'botafogo',
-        modo_time: 'obrigatorio',
-        peso_futebol: 5,
-        peso_turismo: 4,
-        peso_gastronomia: 3,
-      },
-    },
-    {
-      id: 'sudeste_final',
-      tag: 'Sudeste',
-      title: 'Final no Maracanã',
-      subtitle: '38ª Rodada Flamengo x Palmeiras • R$ 3.500 • 3 dias',
-      params: {
-        orcamento: 3500,
-        data_inicio: '2026-12-01',
-        dias: 3,
-        time_favorito: 'flamengo',
-        modo_time: 'obrigatorio',
-        peso_futebol: 5,
-        peso_turismo: 4,
-        peso_gastronomia: 3,
-      },
-    },
-    {
-      id: 'sul_athletiba',
-      tag: 'Sul',
-      title: 'Athletiba econômico em Curitiba',
-      subtitle: 'Rodada 23 na Ligga Arena • R$ 1.800 • 3 dias',
-      params: {
-        orcamento: 1800,
-        data_inicio: '2026-08-21',
-        dias: 3,
-        time_favorito: 'athletico_pr',
-        modo_time: 'preferencial',
-        peso_futebol: 5,
-        peso_turismo: 4,
-        peso_gastronomia: 4,
-      },
-    },
-    {
-      id: 'bloqueio_rigido',
-      tag: 'Bloqueio Rígido',
-      title: 'Fla-Flu acima do orçamento',
-      subtitle: 'Flamengo obrigatório com R$ 2.000: Prolog bloqueia e explica',
-      params: {
-        orcamento: 2000,
-        data_inicio: '2026-05-15',
-        dias: 3,
-        time_favorito: 'flamengo',
-        modo_time: 'obrigatorio',
-        peso_futebol: 5,
-        peso_turismo: 4,
-        peso_gastronomia: 3,
-      },
-    },
-    {
-      id: 'manha_santos',
-      tag: 'Turno Manhã',
-      title: 'Santos às 11h na Vila Belmiro',
-      subtitle: 'Clássico matinal + viagem curta de 2 dias • R$ 1.900',
-      params: {
-        orcamento: 1900,
-        data_inicio: '2026-05-16',
-        dias: 2,
-        time_favorito: 'santos',
-        modo_time: 'obrigatorio',
-        peso_futebol: 5,
-        peso_turismo: 3,
-        peso_gastronomia: 4,
-      },
-    },
-  ];
-
   const CATEGORY_LABELS = {
     estadio: 'Estádio',
     futebol: 'Futebol',
@@ -396,6 +282,7 @@
   const elSwiplDot = document.getElementById('swipl-status-dot');
   const elSwiplText = document.getElementById('swipl-status-text');
   const elCatalogSummary = document.getElementById('catalog-summary');
+  const elCatalogCalendarTitle = document.getElementById('catalog-calendar-title');
   const elCatalogMatchesBody = document.getElementById('catalog-matches-body');
   const elScenariosGrid = document.getElementById('scenarios-grid');
   const elActiveScenarioBadge = document.getElementById('active-scenario-badge');
@@ -440,6 +327,7 @@
 
   // Estado puramente de visualização da última resposta do SWI-Prolog
   const state = {
+    scenarios: [],
     activeScenarioId: null,
     lastPayload: null,
     lastPlanResponse: null,
@@ -528,7 +416,7 @@
   ------------------------------------------------------------------ */
   const loadStatus = async () => {
     try {
-      const res = await fetch('/api/status');
+      const res = await fetch(`${API_BASE}/api/status`);
       const data = await res.json();
       if (data.available) {
         elSwiplDot.className = 'h-2 w-2 rounded-full bg-pitch';
@@ -548,15 +436,21 @@
   ------------------------------------------------------------------ */
   const loadCatalog = async () => {
     try {
-      const res = await fetch('/api/catalog');
+      const res = await fetch(`${API_BASE}/api/catalog`);
       const data = await res.json();
       const cidades = data.cidades || [];
       const clubes = data.clubes || [];
       const partidas = data.partidas || [];
+      state.scenarios = data.cenarios_rapidos || [];
 
       elCatalogSummary.textContent =
         `Base carregada (${data.via_prolog ? 'via SWI-Prolog' : 'leitura estática'}): ` +
         `${cidades.length} cidades • ${clubes.length} clubes • ${partidas.length} partidas Série A 2026`;
+
+      if (elCatalogCalendarTitle) {
+        elCatalogCalendarTitle.textContent =
+          `Calendário cadastrado na base Prolog — Brasileirão Série A 2026 (${partidas.length} partidas)`;
+      }
 
       const currentSelection = elTime.dataset.pendingValue || elTime.value || 'nenhum';
       const sortedClubs = [...clubes].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
@@ -585,6 +479,7 @@
             <td class="py-2 pr-4 font-mono text-ink font-medium">R${escapeHtml(p.rodada)}</td>
             <td class="py-2 pr-4 font-mono">${escapeHtml(p.data)}</td>
             <td class="py-2 pr-4 font-mono">${escapeHtml(p.horario)}</td>
+            <td class="py-2 pr-4 font-mono text-[12px]">${escapeHtml(SHIFT_LABELS[p.turno_jogo] || p.turno_jogo || '')}</td>
             <td class="py-2 pr-4">${escapeHtml(p.regiao_nome || '')}</td>
             <td class="py-2 pr-4">${escapeHtml(p.cidade_nome)} (${escapeHtml(p.uf)})</td>
             <td class="py-2 pr-4 font-semibold text-ink">${escapeHtml(p.mandante)} x ${escapeHtml(p.visitante)}</td>
@@ -596,48 +491,66 @@
           </tr>`
         )
         .join('');
+
+      renderScenarioButtons();
     } catch {
       elCatalogSummary.textContent = 'Falha ao carregar catálogo em /api/catalog.';
+      state.scenarios = [];
+      renderScenarioButtons();
     }
   };
 
   /* ------------------------------------------------------------------
-     3. Renderização dos 7 Cenários Rápidos
+     3. Renderização dos Cenários Rápidos (100% vindos do SWI-Prolog)
   ------------------------------------------------------------------ */
   const renderScenarioButtons = () => {
-    elScenariosGrid.innerHTML = SCENARIOS.map((sc) => {
-      const isActive = state.activeScenarioId === sc.id;
-      const isBlock = sc.id === 'bloqueio_rigido';
-      const tagClass = isBlock
-        ? 'bg-amberline-soft text-amberline border-amberline/30'
-        : 'bg-pitch-soft text-pitch border-pitch/20';
+    if (!state.scenarios || state.scenarios.length === 0) {
+      elScenariosGrid.innerHTML =
+        '<p class="col-span-full font-mono text-[12.5px] text-ink-subtle">Nenhum cenário rápido disponível (verifique se o motor SWI-Prolog está ativo em /api/catalog).</p>';
+      return;
+    }
 
-      return `
-        <button
-          type="button"
-          data-scenario-id="${escapeHtml(sc.id)}"
-          class="mt-scenario-btn ${isActive ? 'is-active' : ''} rounded-2xl border border-ink/10 bg-white/80 p-4 flex flex-col justify-between gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-pitch/40"
-        >
-          <span class="inline-flex self-start items-center rounded-full border ${tagClass} px-2.5 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.05em]">
-            ${escapeHtml(sc.tag)}
-          </span>
-          <span class="block text-[14px] font-semibold text-ink leading-snug">
-            ${escapeHtml(sc.title)}
-          </span>
-          <span class="block text-[12px] text-ink-subtle leading-relaxed">
-            ${escapeHtml(sc.subtitle)}
-          </span>
-        </button>`;
-    }).join('');
+    elScenariosGrid.innerHTML = state.scenarios
+      .map((sc) => {
+        const isActive = state.activeScenarioId === sc.id;
+        const isBlock = Boolean(sc.eh_bloqueio);
+        const tagClass = isBlock
+          ? 'bg-amberline-soft text-amberline border-amberline/30'
+          : 'bg-pitch-soft text-pitch border-pitch/20';
+        const turnoLabel = SHIFT_LABELS[sc.turno_jogo] || sc.turno_jogo || '';
+
+        return `
+          <button
+            type="button"
+            data-scenario-id="${escapeHtml(sc.id)}"
+            class="mt-scenario-btn ${isActive ? 'is-active' : ''} rounded-2xl border border-ink/10 bg-white/80 p-4 flex flex-col justify-between gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-pitch/40"
+          >
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span class="inline-flex items-center rounded-full border ${tagClass} px-2.5 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.05em]">
+                ${escapeHtml(sc.tag)}
+              </span>
+              <span class="font-mono text-[10.5px] text-ink-subtle">
+                ${escapeHtml(sc.partida_id)} • ${escapeHtml(turnoLabel)}
+              </span>
+            </div>
+            <span class="block text-[14px] font-semibold text-ink leading-snug">
+              ${escapeHtml(sc.titulo)}
+            </span>
+            <span class="block text-[12px] text-ink-subtle leading-relaxed">
+              ${escapeHtml(sc.subtitulo)}
+            </span>
+          </button>`;
+      })
+      .join('');
 
     elScenariosGrid.querySelectorAll('[data-scenario-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const scenario = SCENARIOS.find((item) => item.id === btn.dataset.scenarioId);
+        const scenario = state.scenarios.find((item) => item.id === btn.dataset.scenarioId);
         if (!scenario) return;
         state.activeScenarioId = scenario.id;
         applyParamsToForm(scenario.params);
         renderScenarioButtons();
-        elActiveScenarioBadge.textContent = `Cenário ativo: ${scenario.tag} — ${scenario.title}`;
+        elActiveScenarioBadge.textContent = `Cenário ativo: ${scenario.tag} — ${scenario.titulo} (${scenario.partida_id})`;
         elActiveScenarioBadge.classList.remove('hidden');
         runPlan(scenario.params, true);
       });
@@ -778,7 +691,7 @@
       .join('');
   };
 
-  const renderAuditBadges = (esforcoOk, diasOk, semDupOk) => {
+  const renderAuditBadges = (esforcoOk, diasOk, semDupOk, torcidaOk) => {
     const items = [
       {
         ok: Boolean(esforcoOk),
@@ -794,6 +707,11 @@
         ok: Boolean(semDupOk),
         pred: 'roteiro_sem_duplicacoes/1',
         title: 'Zero atrações duplicadas no roteiro',
+      },
+      {
+        ok: torcidaOk === undefined ? true : Boolean(torcidaOk),
+        pred: 'roteiro_respeita_torcida/3',
+        title: 'Sem atividades de torcida rival/adversária',
       },
     ];
 
@@ -832,7 +750,8 @@
     renderAuditBadges(
       itineraryData.regra_esforco_pre_jogo_ok,
       itineraryData.roteiro_dias_completos_ok,
-      itineraryData.roteiro_sem_duplicacoes_ok
+      itineraryData.roteiro_sem_duplicacoes_ok,
+      itineraryData.roteiro_torcida_compativel_ok
     );
 
     elTripBar.innerHTML = `
@@ -1058,7 +977,7 @@
       '<p class="font-mono text-[13px] text-ink-subtle py-4">Consultando POST /api/itinerary no SWI-Prolog...</p>';
 
     try {
-      const res = await fetch('/api/itinerary', {
+      const res = await fetch(`${API_BASE}/api/itinerary`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1094,7 +1013,7 @@
     setLoading(true, 'Executando regras declarativas em prolog/rules_planner.pl...');
 
     try {
-      const res = await fetch('/api/plan', {
+      const res = await fetch(`${API_BASE}/api/plan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -1203,15 +1122,18 @@
     });
   }
 
-  // Inicialização: status + catálogo + execução inicial do cenário Nordeste (Ba-Vi)
+  // Inicialização: status + catálogo Prolog + execução do primeiro cenário real
   updateSliderLabels();
-  renderScenarioButtons();
   Promise.all([loadStatus(), loadCatalog()]).then(() => {
-    const initialScenario = SCENARIOS[1]; // Nordeste: Ba-Vi em Salvador (15/05/2026)
+    const initialScenario =
+      state.scenarios.find((sc) => sc.id === 'nordeste_classico') ||
+      state.scenarios.find((sc) => !sc.eh_bloqueio) ||
+      state.scenarios[0];
+    if (!initialScenario) return;
     state.activeScenarioId = initialScenario.id;
     applyParamsToForm(initialScenario.params);
     renderScenarioButtons();
-    elActiveScenarioBadge.textContent = `Cenário ativo: ${initialScenario.tag} — ${initialScenario.title}`;
+    elActiveScenarioBadge.textContent = `Cenário ativo: ${initialScenario.tag} — ${initialScenario.titulo} (${initialScenario.partida_id})`;
     elActiveScenarioBadge.classList.remove('hidden');
     runPlan(initialScenario.params, false);
   });

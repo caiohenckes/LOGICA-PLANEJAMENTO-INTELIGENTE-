@@ -125,121 +125,6 @@ CUSTOM_CSS = (
 render_html(CUSTOM_CSS)
 
 
-REGIONAL_SCENARIOS: list[dict[str, Any]] = [
-    {
-        "id": "norte_abertura",
-        "regiao": "Norte",
-        "label": "Norte: Abertura em Belem (Remo Obrigatorio)",
-        "descricao": "Rodada 1 (abertura) no Mangueirao com filtro rigido para o Remo (R$ 2.100, 3 dias).",
-        "params": {
-            "orcamento": 2100,
-            "data_inicio": date(2026, 1, 27),
-            "dias": 3,
-            "time_favorito": "remo",
-            "modo_time": "obrigatorio",
-            "peso_futebol": 5,
-            "peso_turismo": 4,
-            "peso_gastronomia": 4,
-        },
-    },
-    {
-        "id": "nordeste_bavi",
-        "regiao": "Nordeste",
-        "label": "Nordeste: Classico Ba-Vi em Salvador",
-        "descricao": "Rodada 14 (classico) na Fonte Nova com orcamento ajustado que descarta RJ/SP (R$ 2.200, 3 dias).",
-        "params": {
-            "orcamento": 2200,
-            "data_inicio": date(2026, 5, 15),
-            "dias": 3,
-            "time_favorito": "bahia",
-            "modo_time": "preferencial",
-            "peso_futebol": 5,
-            "peso_turismo": 4,
-            "peso_gastronomia": 5,
-        },
-    },
-    {
-        "id": "centro_oeste_bsb",
-        "regiao": "Centro-Oeste",
-        "label": "Centro-Oeste: Classico em Brasilia (Botafogo Obrigatorio)",
-        "descricao": "Botafogo x Vasco na Arena Mane Garrincha com modo obrigatorio (R$ 2.400, 3 dias).",
-        "params": {
-            "orcamento": 2400,
-            "data_inicio": date(2026, 5, 15),
-            "dias": 3,
-            "time_favorito": "botafogo",
-            "modo_time": "obrigatorio",
-            "peso_futebol": 5,
-            "peso_turismo": 4,
-            "peso_gastronomia": 3,
-        },
-    },
-    {
-        "id": "sudeste_final",
-        "regiao": "Sudeste",
-        "label": "Sudeste: Final (38a Rodada) no Maracana",
-        "descricao": "Flamengo x Palmeiras na rodada decisiva com acrescimo dinamico de final (R$ 3.500, 3 dias).",
-        "params": {
-            "orcamento": 3500,
-            "data_inicio": date(2026, 12, 1),
-            "dias": 3,
-            "time_favorito": "flamengo",
-            "modo_time": "obrigatorio",
-            "peso_futebol": 5,
-            "peso_turismo": 4,
-            "peso_gastronomia": 3,
-        },
-    },
-    {
-        "id": "sul_athletiba",
-        "regiao": "Sul",
-        "label": "Sul: Athletiba Economico em Curitiba",
-        "descricao": "Rodada 23 (classico) na Ligga Arena dentro de orcamento enxuto (R$ 1.800, 3 dias).",
-        "params": {
-            "orcamento": 1800,
-            "data_inicio": date(2026, 8, 21),
-            "dias": 3,
-            "time_favorito": "athletico_pr",
-            "modo_time": "preferencial",
-            "peso_futebol": 5,
-            "peso_turismo": 4,
-            "peso_gastronomia": 4,
-        },
-    },
-    {
-        "id": "bloqueio_rigido",
-        "regiao": "Restricao Rigida",
-        "label": "Bloqueio Rigido: Fla-Flu acima do orcamento",
-        "descricao": "Flamengo obrigatorio com R$ 2.000 em 15/05: Prolog bloqueia e explica excesso do classico sem substituir o time.",
-        "params": {
-            "orcamento": 2000,
-            "data_inicio": date(2026, 5, 15),
-            "dias": 3,
-            "time_favorito": "flamengo",
-            "modo_time": "obrigatorio",
-            "peso_futebol": 5,
-            "peso_turismo": 4,
-            "peso_gastronomia": 3,
-        },
-    },
-    {
-        "id": "manha_santos",
-        "regiao": "Turno Manha",
-        "label": "Jogo Matinal (11h) + 2 dias: Santos na Vila Belmiro",
-        "descricao": "Classico Santos x Corinthians as 11h00 com viagem curta de 2 dias e roteiro pos-jogo.",
-        "params": {
-            "orcamento": 1900,
-            "data_inicio": date(2026, 5, 16),
-            "dias": 2,
-            "time_favorito": "santos",
-            "modo_time": "obrigatorio",
-            "peso_futebol": 5,
-            "peso_turismo": 3,
-            "peso_gastronomia": 4,
-        },
-    },
-]
-
 TEAM_MODE_LABELS = {
     "obrigatorio": "Obrigatorio (Prioridade Maxima / Filtro Rigido)",
     "preferencial": "Preferencial (Bonus de Pontuacao)",
@@ -320,8 +205,13 @@ def apply_and_run_scenario(
     engine: MatchTripPrologEngine, scenario: dict[str, Any]
 ) -> None:
     for key, val in scenario["params"].items():
-        st.session_state[key] = val
-    st.session_state["active_scenario_label"] = scenario["label"]
+        if key == "data_inicio" and isinstance(val, str):
+            st.session_state[key] = date.fromisoformat(val)
+        else:
+            st.session_state[key] = val
+    st.session_state["active_scenario_label"] = (
+        f"{scenario['tag']}: {scenario['titulo']} ({scenario['partida_id']})"
+    )
     req = build_request_from_state()
     execute_planning(engine, req)
 
@@ -550,18 +440,21 @@ def render_swipl_banner(engine: MatchTripPrologEngine) -> bool:
     return False
 
 
-def render_sidebar_scenarios(engine: MatchTripPrologEngine) -> None:
+def render_sidebar_scenarios(
+    engine: MatchTripPrologEngine, scenarios: list[dict[str, Any]]
+) -> None:
     with st.sidebar:
         st.header("Cenarios Rapidos por Regiao")
         st.caption(
-            "Clique em qualquer atalho abaixo para executar uma consulta real "
-            "no motor SWI-Prolog cobrindo as 5 regioes do Brasil e restricoes."
+            "Atalhos gerados dinamicamente pelo motor SWI-Prolog "
+            "(`exportar_catalogo_json`) a partir das 380 partidas reais."
         )
-        for sc in REGIONAL_SCENARIOS:
+        for sc in scenarios:
+            btn_label = f"{sc['tag']}: {sc['titulo']}"
             if st.button(
-                sc["label"],
+                btn_label,
                 key=f"sb_sc_{sc['id']}",
-                help=sc["descricao"],
+                help=sc["subtitulo"],
                 width="stretch",
             ):
                 apply_and_run_scenario(engine, sc)
@@ -571,8 +464,8 @@ def render_sidebar_scenarios(engine: MatchTripPrologEngine) -> None:
         st.caption(
             "Regras ativas em `prolog/rules_planner.pl`: "
             "filtro obrigatorio/preferencial de time, precificacao dinamica "
-            "(abertura/classico/final), roteiro sem repeticao por turno e "
-            "auditoria de esforco pre-jogo."
+            "(abertura/classico/final), filtro de torcida/rivalidade e "
+            "auditorias declarativas do roteiro."
         )
 
 
@@ -595,34 +488,41 @@ def render_tab_planejar(
     catalog: dict[str, Any],
     swipl_ok: bool,
 ) -> None:
-    st.subheader("Cenarios Rapidos (5 Regioes do Brasil + Restricoes)")
+    st.subheader("Cenarios Rapidos (derivados da base Prolog — 380 jogos)")
     st.write(
-        "Escolha um cenario pronto para acionar imediatamente o motor SWI-Prolog "
+        "Escolha um cenario real exportado pelo SWI-Prolog (`exportar_catalogo_json`) "
         "ou configure os parametros personalizados logo abaixo."
     )
 
-    row1 = st.columns(3)
-    row2 = st.columns(4)
-    for idx, sc in enumerate(REGIONAL_SCENARIOS[:3]):
-        with row1[idx]:
-            if st.button(
-                sc["label"],
-                key=f"top_sc_{sc['id']}",
-                help=sc["descricao"],
-                width="stretch",
-            ):
-                apply_and_run_scenario(engine, sc)
-                st.rerun()
-    for idx, sc in enumerate(REGIONAL_SCENARIOS[3:]):
-        with row2[idx]:
-            if st.button(
-                sc["label"],
-                key=f"top_sc_{sc['id']}",
-                help=sc["descricao"],
-                width="stretch",
-            ):
-                apply_and_run_scenario(engine, sc)
-                st.rerun()
+    scenarios = catalog.get("cenarios_rapidos", [])
+    if scenarios:
+        first_row = scenarios[:3]
+        second_row = scenarios[3:]
+        row1 = st.columns(len(first_row))
+        for idx, sc in enumerate(first_row):
+            with row1[idx]:
+                if st.button(
+                    f"{sc['tag']}: {sc['titulo']}",
+                    key=f"top_sc_{sc['id']}",
+                    help=sc["subtitulo"],
+                    width="stretch",
+                ):
+                    apply_and_run_scenario(engine, sc)
+                    st.rerun()
+        if second_row:
+            row2 = st.columns(len(second_row))
+            for idx, sc in enumerate(second_row):
+                with row2[idx]:
+                    if st.button(
+                        f"{sc['tag']}: {sc['titulo']}",
+                        key=f"top_sc_{sc['id']}",
+                        help=sc["subtitulo"],
+                        width="stretch",
+                    ):
+                        apply_and_run_scenario(engine, sc)
+                        st.rerun()
+    else:
+        st.info("Cenarios rapidos indisponiveis sem o motor SWI-Prolog ativo.")
 
     st.divider()
     st.subheader("Configurar parametros da viagem")
@@ -1050,7 +950,7 @@ def main() -> None:
     swipl_ok = render_swipl_banner(engine)
     catalog, _ = engine.load_catalog()
 
-    render_sidebar_scenarios(engine)
+    render_sidebar_scenarios(engine, catalog.get("cenarios_rapidos", []))
 
     tab1, tab2, tab3, tab4 = st.tabs(
         [

@@ -1,3 +1,5 @@
+from __future__ import annotations
+from fastapi.middleware.cors import CORSMiddleware
 """Camada HTTP fina em FastAPI para conectar o front-end web ao motor SWI-Prolog.
 
 Este servidor atua exclusivamente como ponte de entrada/saida: recebe os
@@ -5,7 +7,6 @@ parametros do formulario, delega 100% da inferencia ao `MatchTripPrologEngine`
 (`prolog/rules_planner.pl`) e devolve o JSON retornado pelo SWI-Prolog.
 """
 
-from __future__ import annotations
 
 from datetime import date
 from pathlib import Path
@@ -169,3 +170,11 @@ if FRONTEND_DIR.is_dir():
         StaticFiles(directory=str(FRONTEND_DIR), html=True),
         name="frontend",
     )
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)

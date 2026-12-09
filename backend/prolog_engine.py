@@ -320,7 +320,12 @@ class MatchTripPrologEngine:
 
     def _parse_kb_catalog_readonly(self) -> dict[str, Any]:
         """Extrai apenas nomes de cidades, clubes e partidas do arquivo KB."""
-        catalog: dict[str, Any] = {"cidades": [], "clubes": [], "partidas": []}
+        catalog: dict[str, Any] = {
+            "cidades": [],
+            "clubes": [],
+            "partidas": [],
+            "cenarios_rapidos": [],
+        }
         if not self.kb_path.is_file():
             return catalog
 

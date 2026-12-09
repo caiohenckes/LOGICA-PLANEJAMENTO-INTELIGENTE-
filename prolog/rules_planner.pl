@@ -114,6 +114,34 @@ dias_acumulados_mes(10, 273).
 dias_acumulados_mes(11, 304).
 dias_acumulados_mes(12, 334).
 
+dias_no_mes(1, 31).
+dias_no_mes(2, 28).
+dias_no_mes(3, 31).
+dias_no_mes(4, 30).
+dias_no_mes(5, 31).
+dias_no_mes(6, 30).
+dias_no_mes(7, 31).
+dias_no_mes(8, 31).
+dias_no_mes(9, 30).
+dias_no_mes(10, 31).
+dias_no_mes(11, 30).
+dias_no_mes(12, 31).
+
+recuar_um_dia(data(Ano, Mes, Dia), data(Ano, Mes, DiaAnt)) :-
+	Dia > 1,
+	!,
+	DiaAnt is Dia - 1.
+recuar_um_dia(data(Ano, 1, 1), data(AnoAnt, 12, 31)) :-
+	!,
+	AnoAnt is Ano - 1.
+recuar_um_dia(data(Ano, Mes, 1), data(Ano, MesAnt, UltimoDia)) :-
+	Mes > 1,
+	MesAnt is Mes - 1,
+	dias_no_mes(MesAnt, UltimoDia).
+
+arredondar_centena_acima(Valor, Arred) :-
+	Arred is ((Valor + 99) // 100) * 100.
+
 data_para_ordinal(data(Ano, Mes, Dia), Ordinal) :-
 	dias_acumulados_mes(Mes, Acum),
 	Ordinal is Ano * 365 + Acum + Dia.
@@ -1303,6 +1331,119 @@ status_torcida_roteiro(Roteiro, TimeFav, PartidaId, true) :-
 	!.
 status_torcida_roteiro(_, _, _, false).
 
+% ======================================================================
+% 7B. CENARIOS RAPIDOS DERIVADOS DECLARATIVAMENTE DOS 380 JOGOS DA BASE
+% ======================================================================
+
+coletar_cenarios_rapidos(Cenarios) :-
+	coletar_cenarios_por_tipo(
+		[norte_final, nordeste_classico, centro_oeste_bsb,
+		 sudeste_classico, sul_classico, bloqueio_rigido,
+		 turno_manha],
+		Cenarios).
+
+coletar_cenarios_por_tipo([], []).
+coletar_cenarios_por_tipo([Tipo|Resto], [Cenario|Outros]) :-
+	selecionar_cenario_rapido(Tipo, Cenario),
+	!,
+	coletar_cenarios_por_tipo(Resto, Outros).
+coletar_cenarios_por_tipo([_|Resto], Outros) :-
+	coletar_cenarios_por_tipo(Resto, Outros).
+
+% 1. Norte: jogo de final (Rodada 38) na regiao Norte
+selecionar_cenario_rapido(norte_final,
+	cenario(norte_final, 'Norte', PId, Cid, Mand,
+		obrigatorio, 3, Orc, DataIni, 5, 4, 4, false)) :-
+	cidade(Cid, _, _, norte, _, _, _, _),
+	partida(PId, Cid, _, Mand, _, DataP, _, _, _, _),
+	tipo_jogo_partida(PId, final),
+	!,
+	recuar_um_dia(DataP, DataIni),
+	custo_viagem(Cid, 3, PId, CustoReal),
+	OrcBruto is CustoReal + 250,
+	arredondar_centena_acima(OrcBruto, Orc).
+
+% 2. Nordeste: classico estadual na regiao Nordeste
+selecionar_cenario_rapido(nordeste_classico,
+	cenario(nordeste_classico, 'Nordeste', PId, Cid, Mand,
+		preferencial, 3, Orc, DataIni, 5, 4, 5, false)) :-
+	cidade(Cid, _, _, nordeste, _, _, _, _),
+	partida(PId, Cid, _, Mand, _, DataP, _, _, _, _),
+	tipo_jogo_partida(PId, classico),
+	!,
+	recuar_um_dia(DataP, DataIni),
+	custo_viagem(Cid, 3, PId, CustoReal),
+	OrcBruto is CustoReal + 250,
+	arredondar_centena_acima(OrcBruto, Orc).
+
+% 3. Centro-Oeste: partida real na regiao Centro-Oeste
+selecionar_cenario_rapido(centro_oeste_bsb,
+	cenario(centro_oeste_bsb, 'Centro-Oeste', PId, Cid, Mand,
+		obrigatorio, 3, Orc, DataIni, 5, 4, 3, false)) :-
+	cidade(Cid, _, _, centro_oeste, _, _, _, _),
+	partida(PId, Cid, _, Mand, _, DataP, _, _, _, _),
+	!,
+	recuar_um_dia(DataP, DataIni),
+	custo_viagem(Cid, 3, PId, CustoReal),
+	OrcBruto is CustoReal + 250,
+	arredondar_centena_acima(OrcBruto, Orc).
+
+% 4. Sudeste: classico no Maracana (com filtro de torcida rival)
+selecionar_cenario_rapido(sudeste_classico,
+	cenario(sudeste_classico, 'Sudeste', PId, rio_de_janeiro,
+		flamengo, obrigatorio, 3, Orc, DataIni, 5, 4, 3, false)) :-
+	partida(PId, rio_de_janeiro, maracana, Mand, Vis, DataP, _, _,
+		_, _),
+	time_participa_partida(flamengo, Mand, Vis),
+	tipo_jogo_partida(PId, classico),
+	!,
+	recuar_um_dia(DataP, DataIni),
+	custo_viagem(rio_de_janeiro, 3, PId, CustoReal),
+	OrcBruto is CustoReal + 350,
+	arredondar_centena_acima(OrcBruto, Orc).
+
+% 5. Sul: classico estadual na regiao Sul
+selecionar_cenario_rapido(sul_classico,
+	cenario(sul_classico, 'Sul', PId, Cid, Mand,
+		preferencial, 3, Orc, DataIni, 5, 4, 4, false)) :-
+	cidade(Cid, _, _, sul, _, _, _, _),
+	partida(PId, Cid, _, Mand, _, DataP, _, _, _, _),
+	tipo_jogo_partida(PId, classico),
+	!,
+	recuar_um_dia(DataP, DataIni),
+	custo_viagem(Cid, 3, PId, CustoReal),
+	OrcBruto is CustoReal + 250,
+	arredondar_centena_acima(OrcBruto, Orc).
+
+% 6. Bloqueio rigido: classico real acima do orcamento (sem substituir clube)
+selecionar_cenario_rapido(bloqueio_rigido,
+	cenario(bloqueio_rigido, 'Bloqueio Rigido', PId, rio_de_janeiro,
+		flamengo, obrigatorio, 3, Orc, DataIni, 5, 4, 3, true)) :-
+	partida(PId, rio_de_janeiro, maracana, Mand, Vis, DataP, _, _,
+		_, _),
+	time_participa_partida(flamengo, Mand, Vis),
+	tipo_jogo_partida(PId, classico),
+	!,
+	recuar_um_dia(DataP, DataIni),
+	custo_viagem(rio_de_janeiro, 3, PId, CustoReal),
+	OrcBruto is CustoReal - 800,
+	arredondar_centena_acima(OrcBruto, OrcArred),
+	limitar_valor(OrcArred, 1200, 2200, Orc).
+
+% 7. Turno Manha: partida real matinal (Hora < 13) em viagem curta de 2 dias
+selecionar_cenario_rapido(turno_manha,
+	cenario(turno_manha, 'Turno Manha', PId, Cid, Mand,
+		obrigatorio, 2, Orc, DataIni, 5, 3, 4, false)) :-
+	partida(PId, Cid, _, Mand, _, DataP, horario(Hora, _), _, _, _),
+	cidade(Cid, _, _, _, _, _, DurMin, _),
+	DurMin =< 2,
+	classificar_turno_jogo(Hora, manha),
+	!,
+	recuar_um_dia(DataP, DataIni),
+	custo_viagem(Cid, 2, PId, CustoReal),
+	OrcBruto is CustoReal + 250,
+	arredondar_centena_acima(OrcBruto, Orc).
+
 exportar_catalogo_json :-
 	findall(c(Id, Nome, UF, Reg, Desloc, Diaria, DurMin, Perfil),
 		cidade(Id, Nome, UF, Reg, Desloc, Diaria, DurMin, Perfil),
@@ -1313,6 +1454,7 @@ exportar_catalogo_json :-
 	findall(p(Id, Cid, Est, Mand, Vis, Data, Hor, Rod, Base),
 		partida(Id, Cid, Est, Mand, Vis, Data, Hor, Rod, _, Base),
 		Partidas),
+	coletar_cenarios_rapidos(Cenarios),
 	write('{'),
 	write('"cidades":'),
 	json_lista_cidades(Cidades),
@@ -1320,6 +1462,8 @@ exportar_catalogo_json :-
 	json_lista_clubes(Clubes),
 	write(',"partidas":'),
 	json_lista_partidas(Partidas),
+	write(',"cenarios_rapidos":'),
+	json_lista_cenarios(Cenarios),
 	write('}'),
 	nl.
 
@@ -1429,6 +1573,8 @@ json_item_partida(p(Id, Cid, Est, Mand, Vis, Data, Hor, Rod, Base)) :-
 	clube(Mand, NomeM, _, _),
 	clube(Vis, NomeV, _, _),
 	estadio(Est, NomeEst, _, _, _, _),
+	Hor = horario(Hora, _),
+	classificar_turno_jogo(Hora, TurnoJogo),
 	tipo_jogo_partida(Id, Tipo),
 	nome_tipo_jogo(Tipo, RotuloTipo),
 	preco_ingresso_dinamico(Id, IngFinal, AdicIng),
@@ -1447,6 +1593,7 @@ json_item_partida(p(Id, Cid, Est, Mand, Vis, Data, Hor, Rod, Base)) :-
 	write(',"mandante":'), json_string(NomeM),
 	write(',"visitante":'), json_string(NomeV),
 	write(',"horario":'), json_string(HorStr),
+	write(',"turno_jogo":'), json_string(TurnoJogo),
 	write(',"estadio":'), json_string(NomeEst),
 	write(',"tipo_jogo":'), json_string(Tipo),
 	write(',"tipo_jogo_rotulo":'), json_string(RotuloTipo),
@@ -1456,6 +1603,93 @@ json_item_partida(p(Id, Cid, Est, Mand, Vis, Data, Hor, Rod, Base)) :-
 	write(',"acrescimo_total":'), write(AcrescTotal),
 	write(',"custo_ingresso":'), write(IngFinal),
 	write('}').
+
+json_lista_cenarios(Lista) :-
+	write('['),
+	json_itens_cenarios(Lista),
+	write(']').
+
+json_itens_cenarios([]).
+json_itens_cenarios([X]) :-
+	!,
+	json_item_cenario(X).
+json_itens_cenarios([X|T]) :-
+	json_item_cenario(X),
+	write(','),
+	json_itens_cenarios(T).
+
+json_item_cenario(cenario(Id, Tag, PId, Cid, TimeFav, ModoTime, Dias,
+	Orc, DataIni, PF, PT, PG, EhBloqueio)) :-
+	cidade(Cid, NomeCid, UF, Reg, _, _, _, _),
+	nome_regiao(Reg, NomeReg),
+	partida(PId, Cid, Est, Mand, Vis, DataP, Hor, Rodada, _, _),
+	Hor = horario(Hora, _),
+	classificar_turno_jogo(Hora, TurnoJogo),
+	tipo_jogo_partida(PId, TipoJogo),
+	nome_tipo_jogo(TipoJogo, RotuloTipo),
+	clube(Mand, NomeM, _, _),
+	clube(Vis, NomeV, _, _),
+	clube(TimeFav, NomeFav, _, _),
+	estadio(Est, NomeEst, _, _, _, _),
+	custo_viagem(Cid, Dias, PId, CustoEst),
+	formatar_data(DataP, DataBr),
+	formatar_data_iso(DataP, DataJogoIso),
+	formatar_data_iso(DataIni, DataIniIso),
+	formatar_horario(Hor, HorStr),
+	texto_cenario_titulo(EhBloqueio, NomeM, NomeV, NomeCid, Titulo),
+	texto_cenario_subtitulo(EhBloqueio, Rodada, NomeEst, DataBr, HorStr,
+		RotuloTipo, Orc, CustoEst, Dias, NomeFav, Subtitulo),
+	write('{"id":'), json_string(Id),
+	write(',"tag":'), json_string(Tag),
+	write(',"eh_bloqueio":'), json_bool(EhBloqueio),
+	write(',"partida_id":'), json_string(PId),
+	write(',"titulo":'), json_string(Titulo),
+	write(',"subtitulo":'), json_string(Subtitulo),
+	write(',"cidade_id":'), json_string(Cid),
+	write(',"cidade_nome":'), json_string(NomeCid),
+	write(',"uf":'), json_string(UF),
+	write(',"regiao_nome":'), json_string(NomeReg),
+	write(',"rodada":'), write(Rodada),
+	write(',"mandante":'), json_string(NomeM),
+	write(',"visitante":'), json_string(NomeV),
+	write(',"estadio":'), json_string(NomeEst),
+	write(',"data":'), json_string(DataBr),
+	write(',"data_jogo_iso":'), json_string(DataJogoIso),
+	write(',"horario":'), json_string(HorStr),
+	write(',"turno_jogo":'), json_string(TurnoJogo),
+	write(',"tipo_jogo":'), json_string(TipoJogo),
+	write(',"tipo_jogo_rotulo":'), json_string(RotuloTipo),
+	write(',"custo_estimado":'), write(CustoEst),
+	write(',"params":{'),
+	write('"orcamento":'), write(Orc),
+	write(',"data_inicio":'), json_string(DataIniIso),
+	write(',"dias":'), write(Dias),
+	write(',"time_favorito":'), json_string(TimeFav),
+	write(',"modo_time":'), json_string(ModoTime),
+	write(',"peso_futebol":'), write(PF),
+	write(',"peso_turismo":'), write(PT),
+	write(',"peso_gastronomia":'), write(PG),
+	write('}}').
+
+texto_cenario_titulo(true, NomeM, NomeV, NomeCid, Titulo) :-
+	!,
+	atomic_list_concat([NomeM, ' x ', NomeV, ' acima do orcamento (',
+		NomeCid, ')'], Titulo).
+texto_cenario_titulo(false, NomeM, NomeV, NomeCid, Titulo) :-
+	atomic_list_concat([NomeM, ' x ', NomeV, ' em ', NomeCid], Titulo).
+
+texto_cenario_subtitulo(true, Rodada, NomeEst, DataBr, HorStr,
+	RotuloTipo, Orc, CustoEst, Dias, NomeFav, Sub) :-
+	!,
+	atomic_list_concat(['R', Rodada, ' (', RotuloTipo, ') • ', NomeEst,
+		' • ', DataBr, ' ', HorStr, ' • ', NomeFav,
+		' obrigatorio com R$ ', Orc, ' (custo R$ ', CustoEst, ', ',
+		Dias, ' dias)'], Sub).
+texto_cenario_subtitulo(false, Rodada, NomeEst, DataBr, HorStr,
+	RotuloTipo, Orc, _, Dias, _, Sub) :-
+	atomic_list_concat(['R', Rodada, ' (', RotuloTipo, ') • ', NomeEst,
+		' • ', DataBr, ' ', HorStr, ' • R$ ', Orc, ' • ', Dias,
+		' dias'], Sub).
 
 json_lista_ranking(Lista, PosIni) :-
 	write('['),
